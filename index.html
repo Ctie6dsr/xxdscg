@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>线性代数 · 3分钟闯关</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    color:#e9edff;background:radial-gradient(900px 500px at 15% -10%,rgba(108,140,255,.28),transparent 60%),
+      radial-gradient(900px 500px at 85% 110%,rgba(176,108,255,.24),transparent 60%),#0d1022;padding:16px}
+  .app{width:100%;max-width:700px}
+  .screen{display:none}.screen.active{display:block}
+  .card{background:linear-gradient(180deg,rgba(42,50,98,.88),rgba(23,27,55,.94));border:1px solid rgba(120,140,255,.22);
+    border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .logo{width:64px;height:64px;margin:0 auto 16px;border-radius:20px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#6c8cff,#b06cff);font-size:32px;font-weight:800;color:#fff}
+  h1{font-size:22px;margin:0 0 8px;text-align:center}
+  .subtitle{text-align:center;color:#8d97c8;font-size:14px;margin:0 0 20px}
+  .rules{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:10px}
+  .rules li{background:rgba(255,255,255,.04);border:1px solid rgba(120,140,255,.22);border-radius:12px;
+    padding:11px 14px;font-size:13.5px;line-height:1.6;color:#c8d0f5}
+  .rules b{color:#a9b9ff}
+  .hint{text-align:center;color:#8d97c8;font-size:12px;margin:14px 0 0}
+  .btn{width:100%;padding:15px;border-radius:14px;border:none;font-size:16px;font-weight:700;cursor:pointer;
+    font-family:inherit;letter-spacing:.06em;transition:.2s}
+  .btn.primary{background:linear-gradient(135deg,#6c8cff,#b06cff);color:#fff;box-shadow:0 10px 28px rgba(108,140,255,.35)}
+  .btn.primary:hover{transform:translateY(-2px)}
+  .btn.ghost{background:rgba(255,255,255,.06);color:#c8d0f5;border:1px solid rgba(120,140,255,.25)}
+  .btn.ghost:hover{background:rgba(255,255,255,.12)}
+  .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+  .hud-cell{background:rgba(255,255,255,.05);border:1px solid rgba(120,140,255,.22);border-radius:14px;padding:9px 6px;text-align:center}
+  .hud-label{font-size:11px;color:#8d97c8;letter-spacing:.08em}
+  .hud-num{font-size:22px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+  .hud-num.danger{color:#ff5f7a}
+  .topbar{display:flex;gap:10px;margin-bottom:12px}
+  .topbar .btn{flex:1;padding:10px 12px;font-size:13px;border-radius:12px}
+  .progress{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:16px}
+  .progress-fill{height:100%;width:100%;background:linear-gradient(90deg,#6c8cff,#b06cff);transition:width .45s linear}
+  .progress-fill.danger{background:linear-gradient(90deg,#ff5f7a,#ff9d5f)}
+  .qcard{background:linear-gradient(180deg,rgba(42,50,98,.9),rgba(24,28,58,.92));border:1px solid rgba(120,140,255,.22);
+    border-radius:18px;padding:20px;box-shadow:0 18px 45px rgba(0,0,0,.35)}
+  .qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .badge{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(108,140,255,.18);color:#a9b9ff;
+    border:1px solid rgba(108,140,255,.35)}
+  .qno{font-size:12px;color:#8d97c8}
+  .qstem{font-size:17px;line-height:1.75;word-break:break-word}
+  .qstem.stem-rel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+  .qstem .term{padding:8px 14px;background:rgba(108,140,255,.12);border:1px solid rgba(108,140,255,.3);
+    border-radius:12px;font-weight:600;font-size:16px}
+  .qstem .relmark{width:34px;height:34px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+    background:rgba(176,108,255,.22);border:1px solid rgba(176,108,255,.55);color:#d7b8ff;font-size:15px;font-weight:800}
+  .options{display:grid;gap:10px;margin-top:14px}
+  .options.rel{grid-template-columns:1fr 1fr}
+  .options.judge{grid-template-columns:1fr 1fr}
+  .opt{display:flex;align-items:center;gap:12px;width:100%;padding:13px 15px;border-radius:14px;
+    border:1px solid rgba(120,140,255,.22);background:rgba(255,255,255,.04);color:#e9edff;font-size:16px;
+    text-align:left;font-family:inherit;cursor:pointer;transition:.16s}
+  .opt:hover:not(:disabled){background:rgba(108,140,255,.16);border-color:rgba(108,140,255,.55);transform:translateY(-1px)}
+  .opt:disabled{cursor:default}
+  .opt-key{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+    background:rgba(108,140,255,.2);color:#aebcff;font-weight:800;font-size:13px}
+  .opt-body{flex:1;min-width:0}
+  .opt-label{display:block;line-height:1.5;word-break:break-word}
+  .opt-sub{display:block;font-size:11.5px;color:#8d97c8;margin-top:2px}
+  .options.rel .opt-label{font-size:22px;font-weight:800;line-height:1.2}
+  .opt.correct{background:rgba(40,209,147,.18);border-color:rgba(40,209,147,.75)}
+  .opt.correct .opt-key{background:rgba(40,209,147,.35);color:#9cf5d0}
+  .opt.wrong{background:rgba(255,95,122,.16);border-color:rgba(255,95,122,.75)}
+  .opt.wrong .opt-key{background:rgba(255,95,122,.35);color:#ffc2cc}
+  .feedback{margin-top:12px;border-radius:12px;font-size:13.5px;line-height:1.65;opacity:0;transform:translateY(6px);
+    transition:.22s;padding:0 14px;border:1px solid transparent}
+  .feedback.show{opacity:1;transform:none;padding:11px 14px}
+  .feedback.ok{background:rgba(40,209,147,.14);border-color:rgba(40,209,147,.42);color:#9cf5d0}
+  .feedback.bad{background:rgba(255,95,122,.12);border-color:rgba(255,95,122,.42);color:#ffc2cc}
+  .fb-exp{margin-top:5px;color:#b9c2ea;font-size:12.5px}
+  .combo{color:#ffd166;font-weight:800}
+  .end-card{text-align:center}
+  .rank{font-size:52px;line-height:1;margin-bottom:8px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+  .stat{background:rgba(255,255,255,.05);border:1px solid rgba(120,140,255,.22);border-radius:14px;padding:12px 6px}
+  .stat-num{font-size:20px;font-weight:800}
+  .stat-lab{font-size:11px;color:#8d97c8;margin-top:4px}
+  .review-box{text-align:left;margin-bottom:18px;max-height:380px;overflow-y:auto}
+  .review-title{font-size:13px;color:#8d97c8;margin-bottom:10px}
+  .review-item{background:rgba(255,255,255,.04);border:1px solid rgba(120,140,255,.2);border-radius:12px;padding:11px 13px;margin-bottom:9px}
+  .review-item.correct{background:rgba(40,209,147,.06);border-color:rgba(40,209,147,.22)}
+  .review-item.wrong{background:rgba(255,95,122,.07);border-color:rgba(255,95,122,.22)}
+  .ri-stem{font-size:13.5px;line-height:1.6;color:#dfe5ff}
+  .ri-line{margin-top:7px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .ri-bad{color:#ff9aac}.ri-good{color:#7ce8bb}.ri-chosen{color:#aebcff}
+  .ri-exp{margin-top:6px;font-size:12px;color:#98a2cc;line-height:1.6}
+  .ri-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;margin-right:8px}
+  .ri-tag.ok{background:rgba(40,209,147,.2);color:#9cf5d0}
+  .ri-tag.bad{background:rgba(255,95,122,.2);color:#ffc2cc}
+  .ri-note{font-size:11.5px;color:#8d97c8}
+  .perfect{background:rgba(40,209,147,.12);border:1px solid rgba(40,209,147,.35);border-radius:12px;padding:18px;color:#9cf5d0}
+  .paused-overlay{position:fixed;inset:0;background:rgba(5,8,20,.72);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .paused-overlay.show{display:flex}
+  .paused-box{background:linear-gradient(180deg,rgba(42,50,98,.96),rgba(20,24,52,.98));
+    border:1px solid rgba(120,140,255,.35);border-radius:20px;padding:28px;text-align:center;max-width:340px;width:100%}
+  .paused-box h3{margin:0 0 8px;font-size:18px}
+  .paused-box p{margin:0 0 20px;font-size:13px;color:#8d97c8}
+  .paused-box .btn{margin-bottom:10px}
+  @media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}.card{padding:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section id="screen-start" class="screen active">
+    <div class="card">
+      <div class="logo">∑</div>
+      <h1>线性代数 · 3 分钟闯关</h1>
+      <p class="subtitle">180 秒内尽可能多地答对题目</p>
+      <ul class="rules">
+        <li><b>充要关系</b>　→　←　↔　≠（左右随机交换，答案方向同步翻转）</li>
+        <li><b>选择题 / 判断题</b>　选项干净，答完才显示错因与解析</li>
+        <li><b>参数化题</b>　阶数、特征值、矩阵元素、秩等每次随机，本局全局不重题</li>
+      </ul>
+      <button id="btnStart" class="btn primary">开始挑战</button>
+      <p class="hint">答对 +10 分，连击有额外加分 ｜ 键盘 A/B/C/D 也可作答</p>
+    </div>
+  </section>
+
+  <section id="screen-game" class="screen">
+    <div class="topbar">
+      <button id="btnPause" class="btn ghost">⏸ 暂停</button>
+      <button id="btnQuit" class="btn ghost">✕ 退出</button>
+    </div>
+    <div class="hud">
+      <div class="hud-cell"><div class="hud-label">剩余时间</div><div class="hud-num" id="timeText">03:00</div></div>
+      <div class="hud-cell"><div class="hud-label">得分</div><div class="hud-num" id="scoreText">0</div></div>
+      <div class="hud-cell"><div class="hud-label">连击</div><div class="hud-num" id="streakText">0</div></div>
+    </div>
+    <div class="progress"><div class="progress-fill" id="timeFill"></div></div>
+    <div class="qcard">
+      <div class="qhead"><span class="badge" id="qBadge">选择题</span><span class="qno" id="qNo">第 1 题</span></div>
+      <div class="qstem" id="qStem"></div>
+    </div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+  </section>
+
+  <section id="screen-end" class="screen">
+    <div class="card end-card">
+      <div class="rank" id="endRank">🏆</div>
+      <h2 id="endTitle">挑战结束</h2>
+      <div class="stats">
+        <div class="stat"><div class="stat-num" id="endScore">0</div><div class="stat-lab">总得分</div></div>
+        <div class="stat"><div class="stat-num" id="endCorrect">0</div><div class="stat-lab">答对题数</div></div>
+        <div class="stat"><div class="stat-num" id="endAcc">0%</div><div class="stat-lab">正确率</div></div>
+        <div class="stat"><div class="stat-num" id="endStreak">0</div><div class="stat-lab">最高连击</div></div>
+      </div>
+      <div class="review-box" id="reviewBox"></div>
+      <button id="btnRestart" class="btn primary">再来一次</button>
+    </div>
+  </section>
+
+</div>
+
+<div id="pausedOverlay" class="paused-overlay">
+  <div class="paused-box">
+    <h3>⏸ 已暂停</h3>
+    <p>计时已停止，休息一下</p>
+    <button id="btnResume" class="btn primary">继续挑战</button>
+    <button id="btnPauseQuit" class="btn ghost">退出并结算</button>
+  </div>
+</div>
+
+<script src="./questions_fixed.js"></script>
+<script src="./questions_param.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var TOTAL_TIME = 180, BASE_SCORE = 10, STREAK_STEP = 2, STREAK_MAX = 5, LETTERS = 'ABCDEFGH';
+
+  // 兜底工具（若外部文件未加载也能给出清晰提示）
+  window.randInt = window.randInt || function (a, b) {
+    if (b === undefined) { b = a; a = 0; }
+    return Math.floor(Math.random() * (b - a + 1)) + a;
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function randIntLocal(n) { return Math.floor(Math.random() * n); }
+  function fmtTime(s) {
+    var m = Math.floor(s / 60), x = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x;
+  }
+  function $(id) { return document.getElementById(id); }
+
+  var screens = { start: $('screen-start'), game: $('screen-game'), end: $('screen-end') };
+  function showScreen(n) {
+    Object.keys(screens).forEach(function (k) { screens[k].classList.toggle('active', k === n); });
+  }
+
+  // 合并固定题库与参数题库
+  var FIXED = window.FIXED_QUESTIONS || [];
+  var PARAM = window.PARAM_QUESTIONS || [];
+  var QUESTION_BANK = FIXED.concat(PARAM);
+
+  if (!QUESTION_BANK.length) {
+    alert('题库未加载：请确认 questions_fixed.js 和 questions_param.js 与 index.html 在同一目录。');
+  }
+
+  var state = null;
+  var usedIds = Object.create(null);
+
+  /* ==================== 题目构建 ==================== */
+  function buildQuestion(src) {
+    if (!src || !src.type) return null;
+
+    if (src.type === 'param' && typeof src.generator === 'function') {
+      var g = src.generator();
+      if (!g) return null;
+      var kind = g.kind || 'choice';
+      var options = (g.options || []).map(function (o) {
+        if (typeof o === 'object' && o !== null) {
+          return { label: String(o.label || ''), sub: String(o.sub || ''), why: String(o.why || '') };
+        }
+        return { label: String(o), sub: '', why: '' };
+      });
+      var ans = g.answer;
+      if (typeof ans === 'string') ans = LETTERS.indexOf(ans.toUpperCase());
+      if (typeof ans !== 'number' || ans < 0 || ans >= options.length) ans = 0;
+      return {
+        kind: kind,
+        badge: g.badge || (kind === 'relation' ? '充要关系' : kind === 'judge' ? '判断题' : '选择题'),
+        stemHTML: esc(g.q || ''),
+        plainStem: g.q || '',
+        options: options,
+        answer: ans,
+        explain: g.explain || ''
+      };
+    }
+
+    if (src.type === 'relation') {
+      var items = (src.items || []).filter(function (x) { return typeof x === 'string' && x.trim(); });
+      if (items.length < 2) return null;
+      var left, right;
+      if (items.length === 2) {
+        left = items[0]; right = items[1];
+      } else {
+        var i = randIntLocal(items.length), j = randIntLocal(items.length), guard = 0;
+        while (j === i && guard++ < 64) j = randIntLocal(items.length);
+        if (j === i) j = (i + 1) % items.length;
+        left = items[i]; right = items[j];
+      }
+      var ansKey = (src.answer && ['→', '←', '↔', '≠'].indexOf(src.answer) >= 0) ? src.answer : '↔';
+      // 随机交换左右；→/← 同步翻转
+      if (Math.random() < 0.5) {
+        var tmp = left; left = right; right = tmp;
+        if (ansKey === '→') ansKey = '←';
+        else if (ansKey === '←') ansKey = '→';
+      }
+      var RELS = ['→', '←', '↔', '≠'];
+      return {
+        kind: 'relation', badge: '充要关系',
+        stemHTML: '<span class="term">' + esc(left) + '</span><span class="relmark">◯</span><span class="term">' + esc(right) + '</span>',
+        plainStem: left + ' ◯ ' + right,
+        options: [
+          { label: '→', sub: '左能推右', why: '你选了“左推右”，但实际方向不是这样。' },
+          { label: '←', sub: '右能推左', why: '你选了“右推左”，但实际方向不是这样。' },
+          { label: '↔', sub: '互为充要', why: '你选了“互为充要”，但两者并不等价。' },
+          { label: '≠', sub: '互不推出', why: '你选了“互不推出”，但两者之间存在推出关系。' }
+        ],
+        answer: RELS.indexOf(ansKey),
+        explain: src.explain || ('「' + left + '」与「' + right + '」的推出关系如上。')
+      };
+    }
+
+    if (src.type === 'choice') {
+      var opts = (src.options || []).slice();
+      if (opts.length < 2) return null;
+      var ans2 = src.answer;
+      if (typeof ans2 === 'string') ans2 = LETTERS.indexOf(ans2.toUpperCase());
+      if (typeof ans2 !== 'number' || ans2 < 0 || ans2 >= opts.length) ans2 = 0;
+      return {
+        kind: 'choice', badge: '选择题',
+        stemHTML: esc(src.q || ''), plainStem: src.q || '',
+        options: opts.map(function (o) {
+          if (typeof o === 'object' && o !== null) {
+            return { label: String(o.label || ''), sub: String(o.sub || ''), why: String(o.why || '') };
+          }
+          return { label: String(o), sub: '', why: '' };
+        }),
+        answer: ans2, explain: src.explain || ''
+      };
+    }
+
+    if (src.type === 'judge') {
+      var jopts = (src.options && src.options.length >= 2) ? src.options.slice() : ['对', '错'];
+      var jans = jopts.indexOf(src.answer);
+      if (jans < 0) jans = 0;
+      return {
+        kind: 'judge', badge: '判断题',
+        stemHTML: esc(src.q || ''), plainStem: src.q || '',
+        options: jopts.map(function (o) { return { label: o, sub: '', why: '' }; }),
+        answer: jans, explain: src.explain || ''
+      };
+    }
+    return null;
+  }
+
+  /* ==================== 本局全局去重抽题 ==================== */
+  function drawQuestion() {
+    var avail = QUESTION_BANK.filter(function (q) { return q && q.id && !usedIds[q.id]; });
+    if (avail.length === 0) return null;
+    var src = avail[randIntLocal(avail.length)];
+    usedIds[src.id] = true;
+    return buildQuestion(src);
+  }
+
+  /* ==================== 游戏流程 ==================== */
+  function startGame() {
+    if (!QUESTION_BANK.length) {
+      alert('题库为空：请检查 questions_fixed.js / questions_param.js 是否放在同目录。');
+      return;
+    }
+    usedIds = Object.create(null);
+    state = {
+      timeLeft: TOTAL_TIME, score: 0, answered: 0, correct: 0,
+      streak: 0, maxStreak: 0, review: [], qno: 0,
+      locked: false, finished: false, paused: false,
+      current: null, timerId: null, nextId: null
+    };
+    showScreen('game');
+    updateHUD();
+    $('timeFill').style.width = '100%';
+    $('timeFill').classList.remove('danger');
+    $('timeText').classList.remove('danger');
+    $('pausedOverlay').classList.remove('show');
+    state.timerId = setInterval(tick, 1000);
+    nextQuestion();
+  }
+
+  function tick() {
+    if (!state || state.finished || state.paused) return;
+    state.timeLeft--;
+    if (state.timeLeft <= 0) { state.timeLeft = 0; updateHUD(); endGame(); return; }
+    updateHUD();
+  }
+
+  function updateHUD() {
+    if (!state) return;
+    $('timeText').textContent = fmtTime(state.timeLeft);
+    $('scoreText').textContent = state.score;
+    $('streakText').textContent = state.streak;
+    var pct = (state.timeLeft / TOTAL_TIME) * 100;
+    var fill = $('timeFill');
+    fill.style.width = pct + '%';
+    var danger = state.timeLeft <= 30;
+    fill.classList.toggle('danger', danger);
+    $('timeText').classList.toggle('danger', danger);
+  }
+
+  function nextQuestion() {
+    if (!state || state.finished || state.paused || state.timeLeft <= 0) return;
+    var q = drawQuestion();
+    if (!q) { endGame(); return; }
+    state.current = q;
+    state.locked = false;
+    state.qno++;
+    renderQuestion(q);
+  }
+
+  function renderQuestion(q) {
+    $('qBadge').textContent = q.badge;
+    $('qNo').textContent = '第 ' + state.qno + ' 题';
+    var stem = $('qStem');
+    stem.innerHTML = q.stemHTML;
+    stem.classList.toggle('stem-rel', q.kind === 'relation');
+    var box = $('options');
+    box.innerHTML = '';
+    box.className = 'options' + (q.kind === 'relation' ? ' rel' : (q.kind === 'judge' ? ' judge' : ''));
+    q.options.forEach(function (opt, i) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.innerHTML = '<span class="opt-key">' + LETTERS[i] + '</span><span class="opt-body">' +
+        '<span class="opt-label">' + esc(opt.label) + '</span>' +
+        (q.kind === 'relation' && opt.sub ? '<span class="opt-sub">' + esc(opt.sub) + '</span>' : '') +
+        '</span>';
+      btn.addEventListener('click', function () { choose(i); });
+      box.appendChild(btn);
+    });
+    var fb = $('feedback');
+    fb.className = 'feedback';
+    fb.innerHTML = '';
+  }
+
+  function choose(i) {
+    if (!state || state.locked || state.finished || state.paused || !state.current) return;
+    state.locked = true;
+    var q = state.current;
+    var ok = (i === q.answer);
+    state.answered++;
+
+    var btns = $('options').querySelectorAll('.opt');
+    for (var k = 0; k < btns.length; k++) {
+      btns[k].disabled = true;
+      if (k === q.answer) btns[k].classList.add('correct');
+      if (k === i && !ok) btns[k].classList.add('wrong');
+    }
+
+    var fb = $('feedback');
+    var chosenOpt = q.options[i];
+    var correctOpt = q.options[q.answer];
+    var correctLabel = correctOpt ? correctOpt.label : '';
+
+    state.review.push({
+      stem: q.plainStem,
+      chosen: chosenOpt ? chosenOpt.label : '',
+      correct: correctLabel,
+      ok: ok,
+      explain: q.explain || '',
+      chosenWhy: (chosenOpt && chosenOpt.why) ? chosenOpt.why : ''
+    });
+
+    if (ok) {
+      state.correct++;
+      state.streak++;
+      if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+      var bonus = Math.min(state.streak - 1, STREAK_MAX) * STREAK_STEP;
+      var gain = BASE_SCORE + bonus;
+      state.score += gain;
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '<b>✔ 正确　+' + gain + ' 分</b>' +
+        (state.streak > 1 ? '　<span class="combo">连击 ×' + state.streak + '</span>' : '') +
+        (q.explain ? '<div class="fb-exp">' + esc(q.explain) + '</div>' : '');
+    } else {
+      state.streak = 0;
+      fb.className = 'feedback show bad';
+      var whyHtml = '';
+      if (chosenOpt && chosenOpt.why) {
+        whyHtml += '<div class="fb-exp"><b>你选的为什么不对：</b>' + esc(chosenOpt.why) + '</div>';
+      }
+      if (q.explain) {
+        whyHtml += '<div class="fb-exp"><b>正确思路：</b>' + esc(q.explain) + '</div>';
+      }
+      fb.innerHTML = '<b>✘ 答错　正确答案：' + LETTERS[q.answer] + '. ' + esc(correctLabel) + '</b>' + whyHtml;
+    }
+    updateHUD();
+
+    var delay = ok ? 750 : 1800;
+    state.nextId = setTimeout(function () {
+      state.nextId = null;
+      if (state && !state.finished && !state.paused) nextQuestion();
+    }, delay);
+  }
+
+  function pauseGame() {
+    if (!state || state.finished || state.paused) return;
+    state.paused = true;
+    $('pausedOverlay').classList.add('show');
+  }
+  function resumeGame() {
+    if (!state || state.finished || !state.paused) return;
+    state.paused = false;
+    $('pausedOverlay').classList.remove('show');
+  }
+  function quitGame() {
+    if (!state || state.finished) return;
+    state.paused = false;
+    $('pausedOverlay').classList.remove('show');
+    endGame();
+  }
+
+  function endGame() {
+    if (!state || state.finished) return;
+    state.finished = true;
+    clearInterval(state.timerId);
+    if (state.nextId) { clearTimeout(state.nextId); state.nextId = null; }
+
+    var acc = state.answered ? Math.round(state.correct / state.answered * 100) : 0;
+    var rank, rankText;
+    if (state.answered >= 8 && acc >= 95) { rank = '🏆'; rankText = '线性代数大师'; }
+    else if (acc >= 85) { rank = '🥇'; rankText = '优秀'; }
+    else if (acc >= 70) { rank = '🥈'; rankText = '良好'; }
+    else if (acc >= 50) { rank = '🥉'; rankText = '及格'; }
+    else { rank = '💪'; rankText = '继续加油'; }
+
+    $('endRank').textContent = rank;
+    $('endTitle').textContent = rankText;
+    $('endScore').textContent = state.score;
+    $('endCorrect').textContent = state.correct + '/' + state.answered;
+    $('endAcc').textContent = acc + '%';
+    $('endStreak').textContent = state.maxStreak;
+
+    var box = $('reviewBox');
+    if (state.review.length === 0) {
+      box.innerHTML = '<div class="perfect">🎉 还没有作答记录</div>';
+    } else {
+      var html = '<div class="review-title">答题回顾（共 ' + state.review.length + ' 题，答对也可能是蒙的，建议逐题看解析）</div>';
+      state.review.forEach(function (r) {
+        var cls = r.ok ? 'correct' : 'wrong';
+        var tag = r.ok ? '<span class="ri-tag ok">✔ 答对</span>' : '<span class="ri-tag bad">✘ 答错</span>';
+        var line = '';
+        if (r.ok) {
+          line = '<div class="ri-line"><span class="ri-chosen">你选：' + esc(r.chosen) + '（正确）</span><span class="ri-note">可能是蒙对的，建议核对解析</span></div>';
+        } else {
+          line = '<div class="ri-line"><span class="ri-bad">你选：' + esc(r.chosen) + '</span>' +
+                 '<span class="ri-good">正确：' + esc(r.correct) + '</span></div>';
+        }
+        var expHtml = '';
+        if (!r.ok && r.chosenWhy) {
+          expHtml += '<div class="ri-exp"><b>错因：</b>' + esc(r.chosenWhy) + '</div>';
+        }
+        if (r.explain) {
+          expHtml += '<div class="ri-exp"><b>解析：</b>' + esc(r.explain) + '</div>';
+        }
+        html += '<div class="review-item ' + cls + '">' +
+          tag + '<span class="ri-stem">' + esc(r.stem) + '</span>' +
+          line + expHtml + '</div>';
+      });
+      box.innerHTML = html;
+    }
+    showScreen('end');
+  }
+
+  $('btnStart').addEventListener('click', startGame);
+  $('btnRestart').addEventListener('click', startGame);
+  $('btnPause').addEventListener('click', pauseGame);
+  $('btnQuit').addEventListener('click', quitGame);
+  $('btnResume').addEventListener('click', resumeGame);
+  $('btnPauseQuit').addEventListener('click', quitGame);
+
+  document.addEventListener('keydown', function (e) {
+    if (!state || state.finished) return;
+    if (!screens.game.classList.contains('active')) return;
+    if (state.paused) {
+      if ((e.key || '').toLowerCase() === 'escape') resumeGame();
+      return;
+    }
+    if (!state.current) return;
+    var key = (e.key || '').toUpperCase();
+    var idx = LETTERS.indexOf(key);
+    if (idx < 0 && e.key >= '1' && e.key <= '9') idx = parseInt(e.key, 10) - 1;
+    if (idx >= 0 && idx < state.current.options.length) choose(idx);
+  });
+
+})();
+</script>
+</body>
+</html>
