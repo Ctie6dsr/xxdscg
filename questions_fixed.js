@@ -1,20 +1,18 @@
 /* ============================================================
  * questions_fixed.js
  * 固定题库：充要关系 / 判断题 / 固定选择题
- * 每条题目必须有唯一 id，运行主体会按 id 做本局去重
+ * 矩阵统一圆括号；单位矩阵用 E；并列矩阵用空格
  * ============================================================ */
 
 (function () {
   'use strict';
 
-  // 通用随机整数 [a,b]
   window.LA_randInt = function (a, b) {
     if (b === undefined) { b = a; a = 0; }
     return Math.floor(Math.random() * (b - a + 1)) + a;
   };
   window.randInt = window.LA_randInt;
 
-  // 生成干净选项：label 只放答案本身，why 只在答错选中该项时显示
   window.LA_mkOpts = function (correct, distractors, maxCount) {
     maxCount = maxCount || 4;
     var correctStr = String(correct);
@@ -57,7 +55,7 @@
   window.FIXED_QUESTIONS = [
 
     /* ==========================================================
-     * 一、充要关系：等价组（>2项，运行时随机抽2项并随机左右交换）
+     * 一、充要关系：等价组
      * ========================================================== */
     {
       id: 'rel_eq_inv', type: 'relation',
@@ -71,7 +69,7 @@
         'A 的列向量组线性无关',
         'A 的行向量组线性无关',
         'A 的特征值全不为 0',
-        'A 等价于 n 阶单位矩阵 E',
+        'A 可经初等行变换化为 n 阶单位矩阵 E',
         'A 可表示为若干 n 阶初等矩阵的乘积',
         'A 为 n 阶实方阵且 A^T A 正定'
       ],
@@ -128,7 +126,7 @@
         'A 的特征子空间两两正交且维数和为 n'
       ],
       answer: '↔',
-      explain: '实对称矩阵必可正交相似对角化（谱定理）；实矩阵可正交相似对角化也必对称。'
+      explain: '实对称矩阵必可正交相似对角化（谱定理）。'
     },
     {
       id: 'rel_eq_diag', type: 'relation',
@@ -140,17 +138,6 @@
       ],
       answer: '↔',
       explain: '可相似对角化的充要条件。'
-    },
-    {
-      id: 'rel_eq_equiv', type: 'relation',
-      items: [
-        '同型矩阵 A 与 B 等价',
-        'r(A) = r(B)',
-        '存在可逆矩阵 P, Q 使 PAQ = B',
-        'A 与 B 有相同的标准形'
-      ],
-      answer: '↔',
-      explain: '矩阵等价只要求同型且同秩；注意矩阵等价不能推出行/列向量组等价。'
     },
     {
       id: 'rel_eq_cong', type: 'relation',
@@ -209,7 +196,7 @@
       id: 'rel_eq_solve', type: 'relation',
       items: [
         'm×n 矩阵 A 的线性方程组 Ax=b 有解',
-        'r(A) = r(A,b)',
+        'r(A) = r(A b)',
         'b 可由 A 的列向量组线性表示',
         'b ∈ Col(A)'
       ],
@@ -220,7 +207,7 @@
       id: 'rel_eq_unique', type: 'relation',
       items: [
         'n 元线性方程组 Ax=b 有唯一解',
-        'r(A) = r(A,b) = n',
+        'r(A) = r(A b) = n',
         'b 可由 A 的列向量组唯一线性表示'
       ],
       answer: '↔',
@@ -234,7 +221,7 @@
         'A 的特征多项式为 λ^n'
       ],
       answer: '↔',
-      explain: '有限维方阵幂零 ⇔ 特征值全为 0（由 Cayley-Hamilton 定理可推出 A^n=0）。'
+      explain: '有限维方阵幂零 ⇔ 特征值全为 0。'
     },
     {
       id: 'rel_eq_orthmat', type: 'relation',
@@ -268,26 +255,19 @@
     },
     {
       id: 'rel_eq_sym_def', type: 'relation',
-      items: [
-        'n 阶实矩阵 A 为实对称矩阵',
-        'A^T = A'
-      ],
+      items: ['n 阶实矩阵 A 为实对称矩阵', 'A^T = A'],
       answer: '↔',
       explain: '实对称矩阵的定义就是 A^T=A 且元素为实数。'
     },
     {
       id: 'rel_eq_inv_astar', type: 'relation',
-      items: [
-        'n 阶方阵 A 可逆',
-        'A 的伴随矩阵 A* 可逆',
-        '|A*| ≠ 0'
-      ],
+      items: ['n 阶方阵 A 可逆', 'A 的伴随矩阵 A* 可逆', '|A*| ≠ 0'],
       answer: '↔',
       explain: 'A 可逆 ⇔ |A|≠0 ⇔ |A*|=|A|^{n−1}≠0 ⇔ A* 可逆。'
     },
 
     /* ==========================================================
-     * 二、充要关系：易混 / 单向 / 互不推出（2项，左右会随机交换）
+     * 二、充要关系：易混 / 单向 / 互不推出
      * ========================================================== */
     {
       id: 'rd_sym_inv_pd', type: 'relation',
@@ -317,7 +297,7 @@
       id: 'rd_pd_diagpos', type: 'relation',
       items: ['n 阶实对称矩阵 A 正定', 'A 的主对角元全大于 0'],
       answer: '→',
-      explain: '正定 ⇒ 主对角元全正（取 x=e_i）；反之不成立，反例 [[1,2],[2,1]]。'
+      explain: '正定 ⇒ 主对角元全正（取 x=e_i）；反之不成立，反例 ((1, 2), (2, 1))。'
     },
     {
       id: 'rd_pd_order', type: 'relation',
@@ -353,13 +333,7 @@
       id: 'rd_sim_eig', type: 'relation',
       items: ['n 阶实方阵 A 与 B 相似', 'A 与 B 有相同的特征值'],
       answer: '→',
-      explain: '相似 ⇒ 特征值相同；特征值相同不一定相似（还需若尔当标准形相同）。'
-    },
-    {
-      id: 'rd_sim_equiv', type: 'relation',
-      items: ['n 阶实方阵 A 与 B 相似', 'A 与 B 等价'],
-      answer: '→',
-      explain: '相似 ⇒ 等价（同型同秩），等价不一定相似。'
+      explain: '相似 ⇒ 特征值相同；特征值相同不一定相似。'
     },
     {
       id: 'rd_cong_sim_sym', type: 'relation',
@@ -392,16 +366,10 @@
       explain: '幂等矩阵最小多项式整除 x^2−x，无重根，故可对角化；可对角化不一定幂等。'
     },
     {
-      id: 'rd_equiv_rowvec', type: 'relation',
-      items: ['同型矩阵 A 与 B 等价', 'A 的行向量组与 B 的行向量组等价'],
-      answer: '≠',
-      explain: '矩阵等价只要求同型且秩相等，不能推出行向量组等价。'
-    },
-    {
       id: 'rd_vecgrp_equiv_rank', type: 'relation',
       items: ['向量组 A 与向量组 B 等价', 'r(A)=r(B)'],
       answer: '→',
-      explain: '向量组等价 ⇒ 秩相同；秩相同不一定等价，还需 r(A)=r(B)=r(A,B)。'
+      explain: '向量组等价 ⇒ 秩相同；秩相同不一定等价，还需 r(A)=r(B)=r(A B)。'
     },
     {
       id: 'rd_orth_inv', type: 'relation',
@@ -453,9 +421,9 @@
     },
     {
       id: 'rd_ab_e_ba_e', type: 'relation',
-      items: ['A,B 为同阶方阵且 AB=E', 'BA=E'],
+      items: ['A B 为同阶方阵且 AB=E', 'BA=E'],
       answer: '↔',
-      explain: '同阶方阵 AB=E 可推出 A、B 可逆且互为逆矩阵，故 BA=E。'
+      explain: '同阶方阵 AB=E 可推出 A B 可逆且互为逆矩阵，故 BA=E。'
     },
 
     /* ==========================================================
@@ -466,12 +434,12 @@
     { id: 'j_det_03', type: 'judge', q: '若 n 阶方阵 A 的某一行全为 0，则 |A|=0。', answer: '对', explain: '含零行的行列式为 0。' },
     { id: 'j_det_04', type: 'judge', q: '若 A 为 n 阶方阵，则 |kA|=k|A|。', answer: '错', explain: '应为 |kA|=k^n|A|，不是 k|A|（除非 n=1）。' },
     { id: 'j_det_05', type: 'judge', q: '若 A 为 n 阶方阵，则 |A^T|=|A|。', answer: '对', explain: '转置不改变行列式。' },
-    { id: 'j_det_06', type: 'judge', q: '两个同阶方阵乘积的行列式等于它们行列式的乘积。', answer: '对', explain: '|AB|=|A||B|（A、B 同阶方阵）。' },
+    { id: 'j_det_06', type: 'judge', q: '两个同阶方阵乘积的行列式等于它们行列式的乘积。', answer: '对', explain: '|AB|=|A||B|（A B 同阶方阵）。' },
     { id: 'j_det_07', type: 'judge', q: '行列式某一行乘以常数 k，行列式值不变。', answer: '错', explain: '某一行乘 k，行列式值也乘 k。' },
     { id: 'j_det_08', type: 'judge', q: '上三角矩阵的行列式等于其主对角元之积。', answer: '对', explain: '三角矩阵的行列式等于主对角线元素乘积。' },
     { id: 'j_det_09', type: 'judge', q: '把行列式某一行加上另一行的 k 倍，行列式的值不变。', answer: '对', explain: '这是行列式的倍加行变换性质。' },
     { id: 'j_det_10', type: 'judge', q: '若 n 阶方阵 A 可逆，则 |A^{-1}|=|A|。', answer: '错', explain: '|A^{-1}|=1/|A|，不是 |A|。' },
-    { id: 'j_det_11', type: 'judge', q: '若 A、B 为 n 阶方阵，则 |A+B|=|A|+|B|。', answer: '错', explain: '行列式对加法一般没有分配律，反例：A=E, B=−E。' },
+    { id: 'j_det_11', type: 'judge', q: '若 A B 为 n 阶方阵，则 |A+B|=|A|+|B|。', answer: '错', explain: '行列式对加法一般没有分配律，反例：A=E，B=−E。' },
     { id: 'j_det_12', type: 'judge', q: '行列式的某一行可以提到行列式符号外面。', answer: '对', explain: '某一行有公因子 k，可提出 k。' },
     { id: 'j_det_13', type: 'judge', q: '若 A 为奇数阶反对称矩阵，则 |A|=0。', answer: '对', explain: 'A^T=−A ⇒ |A|=|A^T|=|−A|=(−1)^n|A|=−|A| ⇒ |A|=0。' },
     { id: 'j_det_14', type: 'judge', q: '若 A 为 n 阶方阵且 A^2=A，则 |A|=0 或 1。', answer: '对', explain: '由 A^2=A 得 |A|^2=|A|，故 |A|=0 或 1。' },
@@ -482,23 +450,23 @@
      * 四、判断题：矩阵与秩
      * ========================================================== */
     { id: 'j_mat_01', type: 'judge', q: '两个可逆矩阵的和仍然是可逆矩阵。', answer: '错', explain: '反例：E 与 −E 均可逆，但 E+(−E)=0 不可逆。' },
-    { id: 'j_mat_02', type: 'judge', q: '若 A、B 为同阶方阵且 AB=E，则 BA=E。', answer: '对', explain: '方阵情形下 AB=E 即 A 可逆且 B=A^{-1}，故 BA=E。' },
-    { id: 'j_mat_03', type: 'judge', q: '若 n 阶方阵 A 满足 A^2=0，则 A=0。', answer: '错', explain: '反例 [[0,1],[0,0]] 平方为零矩阵但本身非零。' },
+    { id: 'j_mat_02', type: 'judge', q: '若 A B 为同阶方阵且 AB=E，则 BA=E。', answer: '对', explain: '方阵情形下 AB=E 即 A B 互为逆矩阵，故 BA=E。' },
+    { id: 'j_mat_03', type: 'judge', q: '若 n 阶方阵 A 满足 A^2=0，则 A=0。', answer: '错', explain: '反例 ((0, 1), (0, 0)) 平方为零矩阵但本身非零。' },
     { id: 'j_mat_04', type: 'judge', q: '若 n 阶方阵 A 满足 r(A)=n−1（n≥2），则其伴随矩阵的秩 r(A*)=1。', answer: '对', explain: 'r(A)=n 时 r(A*)=n；r(A)=n−1 时 r(A*)=1；r(A)<n−1 时 r(A*)=0。' },
     { id: 'j_mat_05', type: 'judge', q: '初等行变换不改变矩阵的秩。', answer: '对', explain: '初等变换可逆，不改变行空间/列空间维数，故秩不变。' },
     { id: 'j_mat_06', type: 'judge', q: '若 A 可逆，则其伴随矩阵 A* 也可逆。', answer: '对', explain: '|A*|=|A|^{n−1}≠0，故 A* 可逆。' },
     { id: 'j_mat_07', type: 'judge', q: '两个对称矩阵的乘积仍是对称矩阵。', answer: '错', explain: '仅当 AB=BA 时才对称；一般 (AB)^T=B^T A^T=BA≠AB。' },
     { id: 'j_mat_08', type: 'judge', q: '两个上三角矩阵的乘积仍然是上三角矩阵。', answer: '对', explain: '上三角矩阵乘法封闭。' },
-    { id: 'j_mat_09', type: 'judge', q: '对任意同型矩阵 A、B，都有 r(AB)≤min(r(A),r(B))。', answer: '对', explain: '乘积矩阵的秩不超过任一因子的秩。' },
-    { id: 'j_mat_10', type: 'judge', q: '对任意同型矩阵 A、B，都有 r(A+B)≤r(A)+r(B)。', answer: '对', explain: 'A+B 的列空间包含于 Col(A)+Col(B)，故秩满足次可加性。' },
+    { id: 'j_mat_09', type: 'judge', q: '对任意同型矩阵 A B，都有 r(AB)≤min(r(A),r(B))。', answer: '对', explain: '乘积矩阵的秩不超过任一因子的秩。' },
+    { id: 'j_mat_10', type: 'judge', q: '对任意同型矩阵 A B，都有 r(A+B)≤r(A)+r(B)。', answer: '对', explain: 'A+B 的列空间包含于 Col(A)+Col(B)，故秩满足次可加性。' },
     { id: 'j_mat_11', type: 'judge', q: '若 A 为 m×n 矩阵，则 r(A^T)=r(A)。', answer: '对', explain: '矩阵的行秩等于列秩。' },
-    { id: 'j_mat_12', type: 'judge', q: '初等矩阵一定是对称矩阵。', answer: '错', explain: '例如交换两行的初等矩阵是对称的，但倍加型初等矩阵一般不不对称。' },
+    { id: 'j_mat_12', type: 'judge', q: '初等矩阵一定是对称矩阵。', answer: '错', explain: '交换两行的初等矩阵是对称的，但倍加型初等矩阵一般不不对称。' },
     { id: 'j_mat_13', type: 'judge', q: '任意可逆矩阵都可以表示为若干初等矩阵的乘积。', answer: '对', explain: '可逆矩阵可经初等行变换化为 E，对应初等矩阵乘积。' },
     { id: 'j_mat_14', type: 'judge', q: '若 A 为 n 阶方阵且 r(A)=1，则 A 可以写成两个列向量的乘积 αβ^T。', answer: '对', explain: '秩 1 矩阵的列空间 1 维，可分解为 αβ^T。' },
-    { id: 'j_mat_15', type: 'judge', q: '若 A、B 为 n 阶方阵且 AB=0，则必有 A=0 或 B=0。', answer: '错', explain: '反例：A=[[1,0],[0,0]]，B=[[0,0],[0,1]]，AB=0 但均非零。' },
+    { id: 'j_mat_15', type: 'judge', q: '若 A B 为 n 阶方阵且 AB=0，则必有 A=0 或 B=0。', answer: '错', explain: '反例：A=((1, 0), (0, 0))，B=((0, 0), (0, 1))，AB=0 但均非零。' },
     { id: 'j_mat_16', type: 'judge', q: '若 n 阶方阵 A 满足 A^2=A，则 A 必可对角化。', answer: '对', explain: '幂等矩阵最小多项式整除 x^2−x，无重根，故可对角化。' },
     { id: 'j_mat_17', type: 'judge', q: '转置矩阵不改变矩阵的迹（对同阶方阵）。', answer: '对', explain: 'tr(A^T)=tr(A)。' },
-    { id: 'j_mat_18', type: 'judge', q: '若 A、B 同阶方阵，则 tr(AB)=tr(BA)。', answer: '对', explain: '迹具有轮换不变性。' },
+    { id: 'j_mat_18', type: 'judge', q: '若 A B 同阶方阵，则 tr(AB)=tr(BA)。', answer: '对', explain: '迹具有轮换不变性。' },
     { id: 'j_mat_19', type: 'judge', q: '若 A 为实方阵且 A^T A=0，则 A=0。', answer: '对', explain: '取迹得 Σ a_ij^2=0，故所有元素为 0。' },
     { id: 'j_mat_20', type: 'judge', q: '分块对角矩阵的秩等于各对角块秩之和。', answer: '对', explain: '分块对角矩阵行/列空间维数直接相加。' },
 
@@ -508,16 +476,15 @@
     { id: 'j_vec_01', type: 'judge', q: '若向量组 α1,α2,α3 线性无关，则 α1,α2 也线性无关。', answer: '对', explain: '无关向量组的任意部分组仍线性无关。' },
     { id: 'j_vec_02', type: 'judge', q: '若向量组 α1,…,αs 线性相关，则其中任意向量都可由其余向量线性表示。', answer: '错', explain: '线性相关只保证至少有一个向量可由其余表示，不一定任意一个。' },
     { id: 'j_vec_03', type: 'judge', q: 'n 维空间中任意 n+1 个向量必定线性相关。', answer: '对', explain: 'n 维空间中任意 n+1 个向量必线性相关。' },
-    { id: 'j_vec_04', type: 'judge', q: '两个秩相同的向量组一定等价。', answer: '错', explain: '秩相同不一定向量组等价，还需 r(A)=r(B)=r(A,B)。' },
+    { id: 'j_vec_04', type: 'judge', q: '两个秩相同的向量组一定等价。', answer: '错', explain: '秩相同不一定向量组等价，还需 r(A)=r(B)=r(A B)。' },
     { id: 'j_vec_05', type: 'judge', q: '若向量组中任意两个向量线性无关，则整个向量组线性无关。', answer: '错', explain: '反例：(1,0),(0,1),(1,1) 两两无关但三者相关。' },
     { id: 'j_vec_06', type: 'judge', q: '包含零向量的向量组一定线性相关。', answer: '对', explain: '零向量取系数 1、其余取 0 即得非平凡线性组合为零。' },
     { id: 'j_vec_07', type: 'judge', q: '若 α,β 线性无关，则 α+β 与 α−β 也线性无关。', answer: '对', explain: '若 k1(α+β)+k2(α−β)=0，整理得 (k1+k2)α+(k1−k2)β=0，得 k1=k2=0。' },
     { id: 'j_vec_08', type: 'judge', q: '向量组的任意极大线性无关组所含向量的个数相同。', answer: '对', explain: '都等于该向量组的秩。' },
-    { id: 'j_vec_09', type: 'judge', q: '同秩的两个同型矩阵一定等价。', answer: '对', explain: '同型矩阵等价 ⇔ 秩相同。注意这不等同于向量组等价。' },
     { id: 'j_vec_10', type: 'judge', q: '若向量组 α1,…,αs 线性无关，则其中任意两个向量都不成比例。', answer: '对', explain: '成比例则二者线性相关，与整体无关矛盾。' },
     { id: 'j_vec_11', type: 'judge', q: '向量组的秩等于其任意极大线性无关组所含向量的个数。', answer: '对', explain: '这是向量组秩的定义。' },
     { id: 'j_vec_12', type: 'judge', q: '若向量组 A 可由向量组 B 线性表示，则 r(A)≤r(B)。', answer: '对', explain: '被表示向量组的秩不超过表示向量组的秩。' },
-    { id: 'j_vec_13', type: 'judge', q: '若 r(A)=r(B)=r(A,B)，则向量组 A 与向量组 B 等价。', answer: '对', explain: '这是向量组等价的充要条件。' },
+    { id: 'j_vec_13', type: 'judge', q: '若 r(A)=r(B)=r(A B)，则向量组 A 与向量组 B 等价。', answer: '对', explain: '这是向量组等价的充要条件。' },
     { id: 'j_vec_14', type: 'judge', q: '线性空间中任意两个子空间的并集仍是子空间。', answer: '错', explain: '一般子空间的并集对加法不封闭；交与和才是子空间。' },
     { id: 'j_vec_15', type: 'judge', q: '线性空间中任意两个子空间的交集仍是子空间。', answer: '对', explain: '子空间交对加法、数乘封闭。' },
     { id: 'j_vec_16', type: 'judge', q: '若向量组 α1,…,αs 可由 β1,…,βt 线性表示，且 s>t，则 α1,…,αs 必线性相关。', answer: '对', explain: '秩不超过 t<s，故相关。' },
@@ -529,12 +496,12 @@
     /* ==========================================================
      * 六、判断题：线性方程组
      * ========================================================== */
-    { id: 'j_sys_01', type: 'judge', q: 'n 元线性方程组 Ax=b 有解当且仅当 r(A)=r(A,b)。', answer: '对', explain: '系数矩阵与增广矩阵同秩是有解的充要条件。' },
-    { id: 'j_sys_02', type: 'judge', q: '设 A 为 m×n (m>n) 实矩阵，若 Ax=0 只有零解，则 Ax=b 对任意 m 维 b 都有唯一解。', answer: '错', explain: '列满秩只保证至多一个解，m>n 时对任意 b 不保证有解（还需 b∈Col A）。' },
+    { id: 'j_sys_01', type: 'judge', q: 'n 元线性方程组 Ax=b 有解当且仅当 r(A)=r(A b)。', answer: '对', explain: '系数矩阵与增广矩阵同秩是有解的充要条件。' },
+    { id: 'j_sys_02', type: 'judge', q: '设 A 为 m×n (m>n) 实矩阵，若 Ax=0 只有零解，则 Ax=b 对任意 m 维 b 都有唯一解。', answer: '错', explain: '列满秩只保证至多一个解，m>n 时对任意 b 不保证有解（还需 b∈Col(A)）。' },
     { id: 'j_sys_03', type: 'judge', q: '齐次线性方程组 Ax=0 的解集构成一个线性空间。', answer: '对', explain: '齐次解对加法、数乘封闭，构成解空间。' },
     { id: 'j_sys_04', type: 'judge', q: '非齐次线性方程组 Ax=b 的解集构成一个线性空间。', answer: '错', explain: 'Ax=b 的解集是仿射集，不包含零向量（除非 b=0）。' },
     { id: 'j_sys_05', type: 'judge', q: '方程个数小于未知量个数的齐次线性方程组必有无穷多解。', answer: '对', explain: 'm<n 时 r(A)≤m<n，必有非零解，故无穷多解。' },
-    { id: 'j_sys_06', type: 'judge', q: '方程个数小于未知量个数的非齐次线性方程组必有无穷多解。', answer: '错', explain: '可能无解（r(A)<r(A,b)）。' },
+    { id: 'j_sys_06', type: 'judge', q: '方程个数小于未知量个数的非齐次线性方程组必有无穷多解。', answer: '错', explain: '可能无解（r(A)<r(A b)）。' },
     { id: 'j_sys_07', type: 'judge', q: '齐次方程组 Ax=0 的基础解系含 n−r(A) 个向量。', answer: '对', explain: '解空间维数 = n−r(A)。' },
     { id: 'j_sys_08', type: 'judge', q: '若 Ax=b 有两个不同解 η1,η2，则 η1−η2 是 Ax=0 的解。', answer: '对', explain: 'A(η1−η2)=b−b=0。' },
     { id: 'j_sys_09', type: 'judge', q: '若 η 是 Ax=b 的解，ξ 是 Ax=0 的解，则 η+ξ 是 Ax=b 的解。', answer: '对', explain: 'A(η+ξ)=b+0=b。' },
@@ -543,7 +510,7 @@
     { id: 'j_sys_12', type: 'judge', q: '齐次线性方程组的任意两个解的线性组合仍是解。', answer: '对', explain: '齐次解空间对线性组合封闭。' },
     { id: 'j_sys_13', type: 'judge', q: '非齐次线性方程组的任意两个解的线性组合仍是解。', answer: '错', explain: 'A(k1η1+k2η2)=(k1+k2)b，仅当 k1+k2=1 时才是解。' },
     { id: 'j_sys_14', type: 'judge', q: '若 Ax=0 只有零解，则 r(A) 等于未知量个数。', answer: '对', explain: '只有零解 ⇔ 列满秩 ⇔ r(A)=n。' },
-    { id: 'j_sys_15', type: 'judge', q: '线性方程组 Ax=b 无解的充要条件是 r(A)<r(A,b)。', answer: '对', explain: '增广矩阵秩大于系数矩阵秩时无解。' },
+    { id: 'j_sys_15', type: 'judge', q: '线性方程组 Ax=b 无解的充要条件是 r(A)<r(A b)。', answer: '对', explain: '增广矩阵秩大于系数矩阵秩时无解。' },
     { id: 'j_sys_16', type: 'judge', q: '若线性方程组 Ax=b 有两个不同解，则它必有无穷多解。', answer: '对', explain: '通解 η + k(η1−η2) 含自由参数，无穷多。' },
 
     /* ==========================================================
@@ -553,9 +520,9 @@
     { id: 'j_eig_02', type: 'judge', q: '实对称矩阵属于不同特征值的特征向量必正交。', answer: '对', explain: '实对称矩阵谱定理性质。' },
     { id: 'j_eig_03', type: 'judge', q: '设 A 为 n 阶方阵且 f(A)=0，则 A 的任意特征值 λ 都满足 f(λ)=0。', answer: '对', explain: 'Ax=λx ⇒ f(A)x=f(λ)x=0 ⇒ f(λ)=0。' },
     { id: 'j_eig_04', type: 'judge', q: '若 n 阶方阵 A 的某个特征值 λ 满足 f(λ)=0，则必有 f(A)=0。', answer: '错', explain: '单个特征值满足方程不能推出矩阵方程。' },
-    { id: 'j_eig_05', type: 'judge', q: '若 n 阶方阵 A 的特征值全为 0，则 A 必为零矩阵。', answer: '错', explain: '反例 [[0,1],[0,0]]，特征值全 0 但非零。' },
+    { id: 'j_eig_05', type: 'judge', q: '若 n 阶方阵 A 的特征值全为 0，则 A 必为零矩阵。', answer: '错', explain: '反例 ((0, 1), (0, 0))，特征值全 0 但非零。' },
     { id: 'j_eig_06', type: 'judge', q: '若 n 阶方阵 A 的特征值全为 0，则 A 必为幂零矩阵。', answer: '对', explain: '由 Cayley-Hamilton 定理，A^n=0。' },
-    { id: 'j_eig_07', type: 'judge', q: '若 n 阶方阵 A 可逆且特征值全为实数，则 A 必可对角化。', answer: '错', explain: '特征值全实不保证几何重数=代数重数，如 [[1,1],[0,1]]。' },
+    { id: 'j_eig_07', type: 'judge', q: '若 n 阶方阵 A 可逆且特征值全为实数，则 A 必可对角化。', answer: '错', explain: '特征值全实不保证几何重数=代数重数，如 ((1, 1), (0, 1))。' },
     { id: 'j_eig_08', type: 'judge', q: '实对称矩阵属于同一特征值的任意两个特征向量必正交。', answer: '错', explain: '只有属于不同特征值的特征向量才一定正交；同一特征值的特征向量不一定正交。' },
     { id: 'j_eig_09', type: 'judge', q: 'n 阶方阵 A 的迹等于其特征值之和（含重数）。', answer: '对', explain: 'tr(A)=Σλ_i。' },
     { id: 'j_eig_10', type: 'judge', q: 'n 阶方阵 A 的行列式等于其特征值之积（含重数）。', answer: '对', explain: '|A|=Πλ_i。' },
@@ -568,35 +535,30 @@
     { id: 'j_eig_17', type: 'judge', q: '若 λ 是 A 的特征值，则 λ+c 是 A+cE 的特征值。', answer: '对', explain: '(A+cE)x=(λ+c)x。' },
     { id: 'j_eig_18', type: 'judge', q: '若 A 的特征值全为实数且互不相同，则 A 必可对角化。', answer: '对', explain: 'n 个不同特征值对应 n 个线性无关特征向量。' },
     { id: 'j_eig_19', type: 'judge', q: '实对称矩阵的特征值一定是实数。', answer: '对', explain: '实对称矩阵特征多项式根全实。' },
-    { id: 'j_eig_20', type: 'judge', q: '正交矩阵的特征值一定是实数。', answer: '错', explain: '例如旋转矩阵特征值可为复数 e^{±iθ}。' },
+    { id: 'j_eig_20', type: 'judge', q: '正交矩阵的特征值一定是实数。', answer: '错', explain: '例如旋转矩阵的特征值可能不是实数。' },
     { id: 'j_eig_21', type: 'judge', q: '若 A 与 B 相似，则 A 与 B 有相同的特征多项式。', answer: '对', explain: '|λE−P^{-1}AP|=|P^{-1}(λE−A)P|=|λE−A|。' },
     { id: 'j_eig_22', type: 'judge', q: '特征子空间 V_λ = {x | Ax=λx} 是线性空间。', answer: '对', explain: '同一特征值的特征向量加零向量构成子空间。' },
 
     /* ==========================================================
-     * 八、判断题：相似、合同、等价、对角化、QR
+     * 八、判断题：相似、合同、对角化、QR
      * ========================================================== */
     { id: 'j_rel_01', type: 'judge', q: '任意 n 阶实方阵都可以相似于对角矩阵。', answer: '错', explain: '只有可对角化矩阵才行；实对称矩阵必可，但一般实方阵不一定。' },
     { id: 'j_rel_02', type: 'judge', q: '任意 n 阶实对称矩阵都可以正交相似于对角矩阵。', answer: '对', explain: '实对称矩阵谱定理。' },
-    { id: 'j_rel_03', type: 'judge', q: '任意 n 阶复方阵都可以相似于上三角矩阵。', answer: '对', explain: '舒尔定理：复方阵可酉相似于上三角矩阵。' },
-    { id: 'j_rel_04', type: 'judge', q: '任意 n 阶实方阵在实数域内都可以相似于上三角矩阵。', answer: '错', explain: '例如旋转矩阵 [[0,−1],[1,0]] 在实数域不可上三角化，需在复数域。' },
+    { id: 'j_rel_04', type: 'judge', q: '任意 n 阶实方阵在实数域内都可以相似于上三角矩阵。', answer: '错', explain: '例如旋转矩阵 ((0, −1), (1, 0)) 在实数域不可上三角化。' },
     { id: 'j_rel_05', type: 'judge', q: '任意可逆实矩阵都合同于单位矩阵 E。', answer: '错', explain: '合同于 E 等价于正定且对称，一般可逆实矩阵未必对称、未必正定。' },
     { id: 'j_rel_06', type: 'judge', q: '任意列满秩实矩阵 A 都存在 QR 分解 A=QR，其中 Q 的列向量正交，R 是可逆上三角矩阵。', answer: '对', explain: '列满秩矩阵可作 QR 分解，R 为可逆上三角矩阵。' },
     { id: 'j_rel_07', type: 'judge', q: '任意实方阵 A 都有 A^T A 正定。', answer: '错', explain: '仅当 A 列满秩时 A^T A 正定；A 奇异时只是半正定。' },
-    { id: 'j_rel_08', type: 'judge', q: '若两个 n 阶实矩阵相似，则它们必等价。', answer: '对', explain: '相似 ⇒ 秩相同且同型 ⇒ 等价。' },
-    { id: 'j_rel_09', type: 'judge', q: '若两个 n 阶实矩阵等价，则它们必相似。', answer: '错', explain: '等价只要求秩相同，相似要求若尔当标准形相同。' },
     { id: 'j_rel_10', type: 'judge', q: '若两个 n 阶实对称矩阵相似，则它们必合同。', answer: '对', explain: '实对称相似 ⇒ 特征值相同 ⇒ 正负惯性指数相同 ⇒ 合同。' },
     { id: 'j_rel_11', type: 'judge', q: '若两个 n 阶实对称矩阵合同，则它们必相似。', answer: '错', explain: '合同只保证惯性指数相同，特征值不一定相同。' },
-    { id: 'j_rel_12', type: 'judge', q: '任意 n 阶复方阵都可以酉对角化。', answer: '错', explain: '只有正规矩阵（AA*=A*A）才可酉对角化，一般复方阵只能酉上三角化。' },
     { id: 'j_rel_13', type: 'judge', q: '矩阵相似关系的不变量包括迹、行列式、特征值和秩。', answer: '对', explain: '相似矩阵有相同的特征多项式，因此迹、行列式、特征值、秩均相同。' },
-    { id: 'j_rel_14', type: 'judge', q: '两个矩阵等价当且仅当它们同型且秩相同。', answer: '对', explain: '这是矩阵等价的充要条件。' },
     { id: 'j_rel_15', type: 'judge', q: '实对称矩阵合同的充要条件是正、负惯性指数相同。', answer: '对', explain: '这是实对称矩阵合同的惯性指数判定定理。' },
-    { id: 'j_rel_16', type: 'judge', q: '实对称矩阵正交相似的充要条件是特征值相同。', answer: '对', explain: '因为实对称矩阵可正交对角化，特征值相同即可由同一个对角阵联系。' },
-    { id: 'j_rel_17', type: 'judge', q: '若 A 为可逆实矩阵，则 A 与 A^T 相似。', answer: '对', explain: '任意方阵与其转置相似（由 Frobenius 标准形或同秩判定）。' },
+    { id: 'j_rel_16', type: 'judge', q: '实对称矩阵正交相似的充要条件是特征值相同。', answer: '对', explain: '实对称矩阵可正交对角化，特征值相同即可由同一个对角阵联系。' },
+    { id: 'j_rel_17', type: 'judge', q: '若 A 为可逆实矩阵，则 A 与 A^T 相似。', answer: '对', explain: '任意方阵与其转置相似。' },
     { id: 'j_rel_18', type: 'judge', q: '若 A 与 B 合同且可逆，则 A^T 与 B^T 也合同。', answer: '对', explain: 'B=C^T A C ⇒ B^T=C^T A^T C。' },
     { id: 'j_rel_19', type: 'judge', q: '当实矩阵 A 列满秩时，其 QR 分解中的 R 是可逆上三角矩阵。', answer: '对', explain: '列满秩时 R 的对角元非零，R 可逆。' },
     { id: 'j_rel_20', type: 'judge', q: '若 A 可对角化，则 A^2 也可对角化。', answer: '对', explain: 'A=PΛP^{-1} ⇒ A^2=PΛ^2P^{-1}。' },
     { id: 'j_rel_21', type: 'judge', q: '若 A 为正交矩阵，则 A 与 A^{-1} 相似。', answer: '对', explain: '正交矩阵 A^{-1}=A^T，且 A 与 A^T 相似。' },
-    { id: 'j_rel_22', type: 'judge', q: '若两个实方阵有相同的特征值，则它们必相似。', answer: '错', explain: '例如 [[1,1],[0,1]] 和 E 特征值相同（都为1），但一个不可对角化一个可，故不相似。' },
+    { id: 'j_rel_22', type: 'judge', q: '若两个实方阵有相同的特征值，则它们必相似。', answer: '错', explain: '例如 ((1, 1), (0, 1)) 和 E 特征值相同，但一个不可对角化一个可，故不相似。' },
 
     /* ==========================================================
      * 九、判断题：二次型与正定
@@ -607,7 +569,7 @@
     { id: 'j_qua_04', type: 'judge', q: '若 n 阶实对称矩阵 A 正定，则 A 的所有主子式都大于 0。', answer: '对', explain: '正定要求所有主子式全正（顺序主子式只是其中一部分）。' },
     { id: 'j_qua_05', type: 'judge', q: '若 n 阶实对称矩阵 A 的各阶顺序主子式全非负，则 A 半正定。', answer: '错', explain: '半正定需要所有主子式非负，仅顺序主子式非负不够；反例 diag(0,−1)。' },
     { id: 'j_qua_06', type: 'judge', q: '若 n 阶实对称矩阵 A 正定，则 A 的主对角元必全大于 0。', answer: '对', explain: '取 x=e_i，a_ii=e_i^T A e_i>0。' },
-    { id: 'j_qua_07', type: 'judge', q: '若 n 阶实对称矩阵 A 的主对角元全大于 0，则 A 必正定。', answer: '错', explain: '反例 [[1,2],[2,1]] 主对角元 1,1>0，但特征值为 3,−1。' },
+    { id: 'j_qua_07', type: 'judge', q: '若 n 阶实对称矩阵 A 的主对角元全大于 0，则 A 必正定。', answer: '错', explain: '反例 ((1, 2), (2, 1)) 主对角元 1,1>0，但特征值为 3,−1。' },
     { id: 'j_qua_08', type: 'judge', q: '实对称矩阵 A 负定的充要条件是奇数阶顺序主子式全小于 0，偶数阶顺序主子式全大于 0。', answer: '对', explain: '负定的顺序主子式判别法。' },
     { id: 'j_qua_09', type: 'judge', q: '实对称矩阵 A 半正定当且仅当 A 的所有主子式均非负。', answer: '对', explain: '这是半正定的主子式判别法。' },
     { id: 'j_qua_10', type: 'judge', q: '实对称矩阵 A 正定当且仅当其各阶顺序主子式全大于 0。', answer: '对', explain: '正定的顺序主子式判别法（Sylvester 准则）。' },
@@ -638,12 +600,225 @@
     { id: 'j_spa_15', type: 'judge', q: '施密特正交化不改变向量组张成的子空间。', answer: '对', explain: '施密特正交化是等价变换，保持张成子空间不变。' },
     { id: 'j_spa_16', type: 'judge', q: '在实内积空间中，向量 α 与自身正交当且仅当 α=0。', answer: '对', explain: '正定性：α·α=||α||^2≥0，等于 0 当且仅当 α=0。' },
     { id: 'j_spa_17', type: 'judge', q: '若 A 为 n 阶实对称矩阵，则 A 的不同特征值对应的特征子空间正交。', answer: '对', explain: '实对称矩阵不同特征值的特征向量正交。' },
-    { id: 'j_spa_18', type: 'judge', q: '若矩阵 A 满足 A^T=A，则 A 是正规矩阵。', answer: '对', explain: 'A^T=A ⇒ A^T A=AA^T，满足正规矩阵定义。' },
-    { id: 'j_spa_19', type: 'judge', q: '正交矩阵的奇异值全为 1。', answer: '对', explain: 'Q^T Q=E，Q 的奇异值为特征值平方根，全为 1。' },
+    { id: 'j_spa_19', type: 'judge', q: '正交矩阵的奇异值全为 1。', answer: '对', explain: 'Q^T Q=E，Q 的奇异值全为 1。' },
     { id: 'j_spa_20', type: 'judge', q: '任何 n 维实内积空间都存在标准正交基。', answer: '对', explain: '由施密特正交化可从任意基构造标准正交基。' },
 
     /* ==========================================================
-     * 十一、固定选择题（选项干净，why 为逐项错因）
+     * 十一、结论判断题（含坑 / 二级结论）
+     * ========================================================== */
+    {
+      id: 'j_concl_01', type: 'judge',
+      q: '设 B 为实对称矩阵，则 E−B^2 正定当且仅当 B 的所有特征值 λ 满足 |λ|<1。',
+      answer: '对',
+      explain: 'E−B^2 的特征值为 1−λ_i^2；E−B^2 实对称，正定 ⇔ 1−λ_i^2>0 ⇔ |λ_i|<1。'
+    },
+    {
+      id: 'j_concl_02', type: 'judge',
+      q: '设 B 为实对称矩阵，则 E−B^2 正定当且仅当 B 的所有特征值 λ 都小于 1。',
+      answer: '错',
+      explain: '少了绝对值。λ<1 时若 λ=−2，则 1−λ^2=1−4=−3<0，E−B^2 不正定。'
+    },
+    {
+      id: 'j_concl_03', type: 'judge',
+      q: '设 B 为实对称矩阵，则 E+B^2 正定当且仅当 B 可逆。',
+      answer: '错',
+      explain: 'E+B^2 的特征值为 1+λ_i^2>0，对任意实对称 B 都正定，与 B 是否可逆无关。'
+    },
+    {
+      id: 'j_concl_04', type: 'judge',
+      q: '设 A 为实对称矩阵，则 A^2+A+E 一定正定。',
+      answer: '对',
+      explain: '特征值为 λ_i^2+λ_i+1=(λ_i+1/2)^2+3/4>0，且矩阵实对称。'
+    },
+    {
+      id: 'j_concl_05', type: 'judge',
+      q: '设 A 为实对称矩阵，则 A 正定当且仅当 A^2+A+E 正定。',
+      answer: '错',
+      explain: 'A^2+A+E 对任意实对称 A 都正定，不能反推出 A 正定；例如 A=−E 时它也正定。'
+    },
+    {
+      id: 'j_concl_06', type: 'judge',
+      q: '设 A 为实对称矩阵，则 A 正定当且仅当 A^2 正定。',
+      answer: '对',
+      explain: 'A^2 的特征值为 λ_i^2；A 正定 ⇔ λ_i>0，此时 λ_i^2>0，反之亦然（实对称）。'
+    },
+    {
+      id: 'j_concl_07', type: 'judge',
+      q: '设 A 为 n 阶实对称正定矩阵（n≥2），则其伴随矩阵 A* 也正定。',
+      answer: '对',
+      explain: 'A* 的特征值为 |A|/λ_i>0，且 A* 实对称，故正定。'
+    },
+    {
+      id: 'j_concl_08', type: 'judge',
+      q: '设 A 为实对称矩阵且 A^2=E，则必有 A=E 或 A=−E。',
+      answer: '错',
+      explain: 'A^2=E 只说明特征值为 ±1；如 diag(1,−1) 实对称且平方为 E，但既不等于 E 也不等于 −E。'
+    },
+    {
+      id: 'j_concl_09', type: 'judge',
+      q: '设 A 为 n 阶实对称矩阵且 A^3=A，则 A 可对角化且特征值只能是 0、1、−1。',
+      answer: '对',
+      explain: 'A^3=A 给出最小多项式整除 x(x−1)(x+1)，无重根，实对称矩阵必可对角化。'
+    },
+    {
+      id: 'j_concl_10', type: 'judge',
+      q: '设 A 为 n 阶方阵且 A^3=A，则 A 的特征值只能是 0 或 1。',
+      answer: '错',
+      explain: '漏了 −1：λ^3=λ ⇒ λ(λ−1)(λ+1)=0，特征值可为 0、1、−1。'
+    },
+    {
+      id: 'j_concl_11', type: 'judge',
+      q: '设 A 为实对称矩阵，则 A 可逆当且仅当 0 不是 A 的特征值。',
+      answer: '对',
+      explain: '|A| 等于特征值之积；A 可逆 ⇔ |A|≠0 ⇔ 无零特征值。'
+    },
+    {
+      id: 'j_concl_12', type: 'judge',
+      q: '设 A 为实对称矩阵，则 A 正定当且仅当 |A|>0。',
+      answer: '错',
+      explain: '负定矩阵（如 diag(−1,−2)）也有 |A|>0，但不正定。正定需要全部特征值 >0。'
+    },
+    {
+      id: 'j_concl_13', type: 'judge',
+      q: '设 A 为实对称矩阵，若存在实矩阵 C 使 A=C^T C，则 A 正定。',
+      answer: '错',
+      explain: 'C 不可逆时 A 只是半正定；例如 C=0，则 A=0，不正定。'
+    },
+    {
+      id: 'j_concl_14', type: 'judge',
+      q: '设 A 为实对称矩阵，则 A 半正定当且仅当存在实矩阵 C 使 A=C^T C。',
+      answer: '对',
+      explain: '半正定 ⇔ 可分解为 C^T C（C 可为奇异实矩阵）。'
+    },
+    {
+      id: 'j_concl_15', type: 'judge',
+      q: '设 A B 均为 n 阶正定矩阵，则 A+B 正定。',
+      answer: '对',
+      explain: '对任意 x≠0，x^T(A+B)x=x^T A x+x^T B x>0，且 A+B 实对称。'
+    },
+    {
+      id: 'j_concl_16', type: 'judge',
+      q: '设 A B 均为 n 阶正定矩阵，则 AB 正定。',
+      answer: '错',
+      explain: 'AB 不一定对称，因此不一定正定。例如 A=((2,1),(1,2))、B=((1,0),(0,2)) 都正定，但 AB=((2,2),(1,4)) 不对称。'
+    },
+    {
+      id: 'j_concl_17', type: 'judge',
+      q: '设 A 为正定矩阵，B 为实对称矩阵，则 AB 的特征值全为实数。',
+      answer: '对',
+      explain: 'A 正定存在正定平方根 A^{1/2}，AB 与 A^{1/2}BA^{1/2} 相似，后者实对称，故 AB 特征值全实。'
+    },
+    {
+      id: 'j_concl_18', type: 'judge',
+      q: '设 A 为实对称矩阵，若 tr(A)>0 且 |A|>0，则 A 正定。',
+      answer: '错',
+      explain: '反例 diag(5,−2,−2)：tr(A)=1>0，|A|=20>0，但有两个负特征值，A 不正定。'
+    },
+    {
+      id: 'j_concl_19', type: 'judge',
+      q: '设 A 为 n 阶实方阵，若 A 的特征值全为正数，则 A 正定。',
+      answer: '错',
+      explain: '正定要求 A 实对称；非对称矩阵特征值全正也不能保证二次型恒正。例如 ((1,100),(0,2)) 特征值 1,2 全正，但二次型不定。'
+    },
+    {
+      id: 'j_concl_20', type: 'judge',
+      q: '设 A 为 m×n 实矩阵，若 A^T A 正定，则 A 列满秩。',
+      answer: '对',
+      explain: 'A^T A 正定 ⇔ A 的列向量组线性无关 ⇔ A 列满秩。'
+    },
+    {
+      id: 'j_concl_21', type: 'judge',
+      q: '设 A 为实矩阵，若 A^T A 正定，则 A 是正定矩阵。',
+      answer: '错',
+      explain: 'A 可能不是方阵，或不是对称矩阵；正定矩阵首先要求是同阶实对称矩阵。'
+    },
+    {
+      id: 'j_concl_22', type: 'judge',
+      q: '设 B 为实对称矩阵，则 E−B^2 半正定当且仅当 B 的所有特征值 λ 满足 |λ|≤1。',
+      answer: '对',
+      explain: 'E−B^2 的特征值为 1−λ_i^2≥0 ⇔ |λ_i|≤1。'
+    },
+    {
+      id: 'j_concl_23', type: 'judge',
+      q: '设 B 为实对称矩阵，则 E+B^2 正定当且仅当 B 的所有特征值 |λ|<1。',
+      answer: '错',
+      explain: 'E+B^2 的特征值为 1+λ_i^2>0，对任意实对称 B 都正定，与 |λ|<1 无关。'
+    },
+    {
+      id: 'j_concl_24', type: 'judge',
+      q: '设 A 为实对称矩阵，则 A 半正定且 A 可逆当且仅当 A 正定。',
+      answer: '对',
+      explain: '半正定特征值 ≥0，可逆说明没有零特征值，故全部特征值 >0，即正定。'
+    },
+    {
+      id: 'j_concl_25', type: 'judge',
+      q: '设 A 为实对称正定矩阵，则 A 与单位矩阵 E 相似。',
+      answer: '错',
+      explain: '正定矩阵与 E 合同，但不一定相似；与 E 相似的矩阵只能是 E 本身。'
+    },
+    {
+      id: 'j_concl_26', type: 'judge',
+      q: '设 A 为实对称正定矩阵，则 A 与单位矩阵 E 合同。',
+      answer: '对',
+      explain: '实对称正定 ⇔ 正惯性指数为 n ⇔ 与 E 合同。'
+    },
+    {
+      id: 'j_concl_27', type: 'judge',
+      q: '设 A 为实对称矩阵，则 A 负定当且仅当 −A 正定。',
+      answer: '对',
+      explain: '−A 的特征值为 −λ_i，所以 A 特征值全负 ⇔ −A 特征值全正。'
+    },
+    {
+      id: 'j_concl_28', type: 'judge',
+      q: '设 A 为实对称矩阵，若 A 的所有顺序主子式都大于 0，则 A 正定。',
+      answer: '对',
+      explain: '这是 Sylvester 准则（实对称矩阵正定的顺序主子式判别法）。'
+    },
+    {
+      id: 'j_concl_29', type: 'judge',
+      q: '设 A 为实对称矩阵，若 A 的所有顺序主子式都大于等于 0，则 A 半正定。',
+      answer: '错',
+      explain: '半正定需要所有主子式非负；仅顺序主子式非负不够。反例 diag(0,−1) 的顺序主子式为 0,0，但 A 不半正定。'
+    },
+    {
+      id: 'j_concl_30', type: 'judge',
+      q: '设 A 为实对称矩阵，则 A 正定当且仅当 A 的所有特征值都大于 0 且 A 的所有顺序主子式都大于 0。',
+      answer: '对',
+      explain: '两个条件各自都等价于正定，合取仍是充要条件。'
+    },
+    {
+      id: 'j_concl_31', type: 'judge',
+      q: '设 A 为实对称正定矩阵，则 A^{-1} 正定且 A^2 正定。',
+      answer: '对',
+      explain: 'A^{-1} 的特征值为 1/λ_i>0，A^2 的特征值为 λ_i^2>0，且二者均实对称。'
+    },
+    {
+      id: 'j_concl_32', type: 'judge',
+      q: '设 A B 为实对称矩阵，则 AB 为实对称矩阵当且仅当 AB=BA。',
+      answer: '对',
+      explain: '(AB)^T=B^T A^T=BA；所以 AB 对称 ⇔ BA=AB。'
+    },
+    {
+      id: 'j_concl_33', type: 'judge',
+      q: '设 A B 为实对称矩阵且 AB=BA，则 AB 可正交相似对角化。',
+      answer: '对',
+      explain: '由 AB=BA 且 A B 实对称得 AB 也实对称，实对称矩阵必可正交相似对角化。'
+    },
+    {
+      id: 'j_concl_34', type: 'judge',
+      q: '设 A 为实对称矩阵，则 A 正定当且仅当其正惯性指数 p=n。',
+      answer: '对',
+      explain: '正惯性指数等于正特征值个数；p=n ⇔ 全部特征值 >0 ⇔ 正定。'
+    },
+    {
+      id: 'j_concl_35', type: 'judge',
+      q: '设 B 为实对称矩阵，则 E−B^2 正定当且仅当 B 的所有特征值满足 λ^2<1。',
+      answer: '对',
+      explain: 'λ^2<1 与 |λ|<1 等价；E−B^2 的特征值为 1−λ_i^2，全正即 λ_i^2<1。'
+    },
+
+    /* ==========================================================
+     * 十二、固定选择题
      * ========================================================== */
     {
       id: 'c_astar_rank', type: 'choice',
@@ -685,7 +860,7 @@
       id: 'c_sim_invar', type: 'choice',
       q: '下列哪个量不是 n 阶矩阵相似的相似不变量？（　）',
       options: [
-        { label: '迹', why: '迹是相似不变量（tr(P^{-1}AP)=tr(A)）。' },
+        { label: '迹', why: '迹是相似不变量。' },
         { label: '行列式', why: '行列式是相似不变量。' },
         { label: '特征值', why: '特征值是相似不变量。' },
         { label: '各阶顺序主子式', why: '' }
@@ -727,7 +902,7 @@
         { label: 'f(λ)≠0', why: '正好相反，任意特征值都满足 f(λ)=0。' }
       ],
       answer: 0,
-      explain: '设 Ax=λx（x≠0），则 f(A)x=f(λ)x=0 ⇒ f(λ)=0。前提是 A 为方阵且 λ 为特征值。'
+      explain: '设 Ax=λx（x≠0），则 f(A)x=f(λ)x=0 ⇒ f(λ)=0。'
     },
     {
       id: 'c_2A_det', type: 'choice',
@@ -787,7 +962,7 @@
         { label: '0', why: 'A 可以非零，秩不一定为 0。' }
       ],
       answer: 0,
-      explain: 'A^2=0 ⇒ Im(A)⊆Ker(A)，由秩-零化度定理 r(A)+dim Ker(A)=3 且 r(A)≤dim Ker(A)，故 r(A)≤1，最大为 1。'
+      explain: 'A^2=0 ⇒ Im(A)⊆Ker(A)，故 r(A)≤1，最大为 1。'
     },
     {
       id: 'c_pd_inertia', type: 'choice',
@@ -807,8 +982,8 @@
       options: [
         { label: 'A 的特征值全大于 0', why: '' },
         { label: 'A 的特征值全大于等于 0', why: '全大于等于 0 是半正定条件，不是正定。' },
-        { label: 'A 的行列式大于 0', why: '行列式大于 0 不足以保证正定（如 [[0,1],[1,0]] 行列式为 −1，非正定）。' },
-        { label: 'A 的主对角元全大于 0', why: '主对角元全正不能保证正定（反例 [[1,2],[2,1]]）。' }
+        { label: 'A 的行列式大于 0', why: '行列式大于 0 不足以保证正定（如 ((0, 1), (1, 0)) 行列式为 −1，非正定）。' },
+        { label: 'A 的主对角元全大于 0', why: '主对角元全正不能保证正定（反例 ((1, 2), (2, 1))）。' }
       ],
       answer: 0,
       explain: '实对称矩阵 A 正定 ⇔ 全部特征值 > 0。'
@@ -823,7 +998,7 @@
         { label: 'A 的特征值全为实数', why: '' }
       ],
       answer: 3,
-      explain: '正交矩阵的特征值可能是复数（如旋转矩阵特征值为 e^{±iθ}），不一定全实。'
+      explain: '正交矩阵的特征值可能是复数（如旋转矩阵），不一定全实。'
     },
     {
       id: 'c_rank_nullity_T', type: 'choice',
@@ -850,20 +1025,8 @@
       explain: '实对称矩阵属于不同特征值的特征向量必正交。'
     },
     {
-      id: 'c_equiv_cond', type: 'choice',
-      q: '两个 m×n 矩阵 A 与 B 等价的充要条件是（　）。',
-      options: [
-        { label: '同型且 r(A)=r(B)', why: '' },
-        { label: '行向量组等价', why: '行向量组等价比矩阵等价更强，不一定成立。' },
-        { label: '列向量组等价', why: '列向量组等价也不一定能推出。' },
-        { label: '特征值相同', why: '非方阵没有特征值；且矩阵等价只要求秩相同。' }
-      ],
-      answer: 0,
-      explain: '矩阵等价 ⇔ 同型且秩相等。'
-    },
-    {
       id: 'c_tri_det', type: 'choice',
-      q: '行列式 |[[2,3,1],[0,-1,4],[0,0,5]]| =（　）。',
+      q: '行列式 |((2, 3, 1), (0, -1, 4), (0, 0, 5))| =（　）。',
       options: [
         { label: '-10', why: '' },
         { label: '10', why: '符号错了，2×(−1)×5=−10。' },
@@ -875,7 +1038,7 @@
     },
     {
       id: 'c_pd_2x2', type: 'choice',
-      q: '实对称矩阵 A=[[2,1],[1,2]] 是（　）。',
+      q: '实对称矩阵 A=((2, 1), (1, 2)) 是（　）。',
       options: [
         { label: '正定矩阵', why: '' },
         { label: '半正定但非正定', why: '特征值为 3,1，全正，不是半正定。' },
@@ -911,7 +1074,7 @@
     },
     {
       id: 'c_inv_AB', type: 'choice',
-      q: '若 A、B 均为 n 阶可逆矩阵，则 (AB)^{-1} =（　）。',
+      q: '若 A B 均为 n 阶可逆矩阵，则 (AB)^{-1} =（　）。',
       options: [
         { label: 'B^{-1}A^{-1}', why: '' },
         { label: 'A^{-1}B^{-1}', why: '矩阵乘法不可交换，顺序反了。' },
@@ -931,7 +1094,7 @@
         { label: 'A 与 B 有相同的特征向量', why: '' }
       ],
       answer: 3,
-      explain: '相似矩阵有相同特征值，但特征向量一般不同；B=P^{-1}AP 的特征向量是 P^{-1} 作用后的结果。'
+      explain: '相似矩阵有相同特征值，但特征向量一般不同。'
     },
     {
       id: 'c_psd_cond', type: 'choice',
@@ -962,7 +1125,7 @@
       q: 'n 阶方阵 A 可相似对角化的充要条件是（　）。',
       options: [
         { label: 'A 有 n 个线性无关的特征向量', why: '' },
-        { label: 'A 有 n 个不同的特征值', why: '有 n 个不同特征值是充分条件，不是必要条件（重特征值也可能可对角化）。' },
+        { label: 'A 有 n 个不同的特征值', why: '有 n 个不同特征值是充分条件，不是必要条件。' },
         { label: 'A 是实对称矩阵', why: '实对称是充分条件，不是必要条件。' },
         { label: 'A 可逆', why: '可逆与可对角化无必然推出关系。' }
       ],
@@ -987,7 +1150,7 @@
       options: [
         { label: '正交矩阵', why: '' },
         { label: '对称矩阵', why: '标准正交列不一定对称。' },
-        { label: '正定矩阵', why: '正交矩阵不一定是正定的（特征值可为负或复数）。' },
+        { label: '正定矩阵', why: '正交矩阵不一定是正定的。' },
         { label: '零矩阵', why: '列向量是标准正交组，不可能是零矩阵。' }
       ],
       answer: 0,
@@ -1070,7 +1233,7 @@
       q: '设 3 阶矩阵 A 的特征值为 2,2,−1，则 |A^2−A| =（　）。',
       options: [
         { label: '8', why: '' },
-        { label: '0', why: '虽然有负特征值，但 A^2−A 的特征值为 λ(λ−1)，不为 0。' },
+        { label: '0', why: 'A^2−A 的特征值为 λ(λ−1)，不为 0。' },
         { label: '−8', why: '符号错了，每个 λ(λ−1) 都是正数。' },
         { label: '2', why: '只取了一个特征值代入，没乘全部三个。' }
       ],
