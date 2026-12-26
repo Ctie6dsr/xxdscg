@@ -1,7 +1,7 @@
 /* ============================================================
  * questions_param.js
  * 参数化题库：每次随机阶数/特征值/矩阵元素/秩/问法
- * 每条模板有唯一 id，同一局内同模板只出一次，但数字每次不同
+ * 矩阵统一圆括号
  * ============================================================ */
 
 (function () {
@@ -34,7 +34,6 @@
 
   window.PARAM_QUESTIONS = [
 
-    /* 1. 实对称矩阵特征值类：随机阶数、随机特征值、随机问正/负惯性指数、秩、迹、行列式、p−q */
     {
       id: 'p_eigen_metrics', type: 'param',
       generator: function () {
@@ -71,7 +70,7 @@
           correct = neg;
           explain = '负惯性指数等于负特征值的个数：' + vals.join(', ') + ' 中负数有 ' + neg + ' 个，故 q=' + neg + '。';
           ds = [
-            { label: pos, why: '这是正惯性指数（正特征值的个数），不是负惯性指数。' },
+            { label: pos, why: '这是正惯性指数，不是负惯性指数。' },
             { label: n, why: '这是矩阵的阶数，不是负惯性指数。' },
             { label: rank, why: '这是秩，不是负惯性指数。' },
             { label: neg + 1, why: '多算了 1 个负特征值。' },
@@ -80,9 +79,9 @@
         } else if (mode === 2) {
           q = '设 A 为 ' + n + ' 阶实对称矩阵，特征值为 ' + vals.join(', ') + '，则 A 的秩为（　）。';
           correct = rank;
-          explain = '秩等于非零特征值的个数（正特征值数+负特征值数）：' + pos + '+' + neg + '=' + rank + '；零特征值不计入秩。';
+          explain = '秩等于非零特征值的个数：' + pos + '+' + neg + '=' + rank + '；零特征值不计入秩。';
           ds = [
-            { label: n, why: '这是矩阵的阶数，不是秩（有零特征值时秩小于阶数）。' },
+            { label: n, why: '这是矩阵的阶数，不是秩。' },
             { label: pos, why: '这只是正惯性指数，秩还要加负特征值个数。' },
             { label: neg, why: '这只是负惯性指数，秩还要加正特征值个数。' },
             { label: zero, why: '这是零特征值的个数，不是秩。' },
@@ -106,7 +105,7 @@
           ds = [
             { label: sum, why: '这是迹（特征值之和），不是行列式（特征值之积）。' },
             { label: pos * neg, why: '这是正负惯性指数的乘积，不是行列式。' },
-            { label: 0, why: zero > 0 ? '本题有零特征值，正确乘积确实是 0；注意不能只看有正有负就猜 0。' : '本题没有零特征值，行列式不为 0。' },
+            { label: 0, why: zero > 0 ? '本题有零特征值，正确乘积确实是 0。' : '本题没有零特征值，行列式不为 0。' },
             { label: n, why: '这是矩阵阶数，不是行列式。' },
             { label: prod + 1, why: '比正确值多 1。' }
           ];
@@ -138,7 +137,6 @@
       }
     },
 
-    /* 2. 2x2 对称矩阵 [[a,b],[b,a]]：行列式/迹/特征值/正惯性/定性 */
     {
       id: 'p_sym2x2', type: 'param',
       generator: function () {
@@ -150,7 +148,7 @@
         var q, correct, explain, ds = [];
 
         if (mode === 0) {
-          q = '设 A = [[' + a + ', ' + b + '], [' + b + ', ' + a + ']]，则 |A| =（　）。';
+          q = '设 A = ((' + a + ', ' + b + '), (' + b + ', ' + a + '))，则 |A| =（　）。';
           correct = det;
           explain = '|A| = ' + a + '×' + a + ' − ' + b + '×' + b + ' = ' + det + '。';
           ds = [
@@ -160,17 +158,17 @@
             { label: 0, why: '行列式不一定为 0，需计算 a²−b²。' }
           ];
         } else if (mode === 1) {
-          q = '设 A = [[' + a + ', ' + b + '], [' + b + ', ' + a + ']]，则 tr(A) =（　）。';
+          q = '设 A = ((' + a + ', ' + b + '), (' + b + ', ' + a + '))，则 tr(A) =（　）。';
           correct = trace;
           explain = '迹 = 主对角元之和 = ' + a + ' + ' + a + ' = ' + trace + '。';
           ds = [
             { label: det, why: '这是行列式，不是迹。' },
-            { label: e1, why: '这是一个特征值，不是迹（迹是两个特征值之和）。' },
+            { label: e1, why: '这是一个特征值，不是迹。' },
             { label: e2, why: '这是另一个特征值，不是迹。' },
-            { label: a, why: '只取了一个对角元，迹要把两个对角元相加。' }
+            { label: a, why: '只取了一个对角元。' }
           ];
         } else if (mode === 2) {
-          q = '设 A = [[' + a + ', ' + b + '], [' + b + ', ' + a + ']]，则 A 的特征值为（　）。';
+          q = '设 A = ((' + a + ', ' + b + '), (' + b + ', ' + a + '))，则 A 的特征值为（　）。';
           correct = '(' + e1 + ', ' + e2 + ')';
           explain = '特征多项式 (λ−' + a + ')²−' + b + '²=0，解得 λ=' + e1 + ' 与 λ=' + e2 + '。';
           ds = [
@@ -180,7 +178,7 @@
             { label: '(' + a + ', ' + a + ')', why: '忽略交叉项对特征值的影响。' }
           ];
         } else if (mode === 3) {
-          q = '设 A = [[' + a + ', ' + b + '], [' + b + ', ' + a + ']]，则 A 的正惯性指数为（　）。';
+          q = '设 A = ((' + a + ', ' + b + '), (' + b + ', ' + a + '))，则 A 的正惯性指数为（　）。';
           correct = p;
           explain = '特征值为 ' + e1 + ' 和 ' + e2 + '，其中 ' + e1 + '>0；' + e2 + (e2 > 0 ? '>0' : (e2 === 0 ? '=0' : '≤0')) + '，故正惯性指数 p=' + p + '。';
           ds = [
@@ -190,10 +188,10 @@
             { label: 0, why: 'a+b=' + e1 + '>0，正惯性指数不可能为 0。' }
           ];
         } else {
-          q = '设 A = [[' + a + ', ' + b + '], [' + b + ', ' + a + ']]，则 A 是（　）。';
+          q = '设 A = ((' + a + ', ' + b + '), (' + b + ', ' + a + '))，则 A 是（　）。';
           var type = (e2 > 0) ? '正定' : (e2 === 0 ? '半正定但非正定' : '不定');
           correct = type;
-          explain = '特征值为 ' + e1 + ' 和 ' + e2 + '。' + (e2 > 0 ? '两特征值全正，故正定。' : (e2 === 0 ? '特征值为正和非零与零，故半正定但非正定。' : '特征值一正一负，故不定。'));
+          explain = '特征值为 ' + e1 + ' 和 ' + e2 + '。' + (e2 > 0 ? '两特征值全正，故正定。' : (e2 === 0 ? '特征值一个正一个零，故半正定但非正定。' : '特征值一正一负，故不定。'));
           ds = [
             { label: '正定', why: '正定要求两个特征值都大于 0，本题 e2=' + e2 + '。' },
             { label: '半正定但非正定', why: '半正定要求全部特征值 ≥0 且至少一个为 0。' },
@@ -207,7 +205,6 @@
       }
     },
 
-    /* 3. 一般 2x2 矩阵：行列式/迹/|2A|/秩/tr(A^2) */
     {
       id: 'p_2x2_det', type: 'param',
       generator: function () {
@@ -220,17 +217,17 @@
         var q, correct, explain, ds = [];
 
         if (mode === 0) {
-          q = '设 A = [[' + a + ', ' + b + '], [' + c + ', ' + d + ']]，则 |A| =（　）。';
+          q = '设 A = ((' + a + ', ' + b + '), (' + c + ', ' + d + '))，则 |A| =（　）。';
           correct = det;
-          explain = '2 阶行列式 = 主对角线乘积 − 副对角线乘积 = ' + a + '×' + d + ' − ' + b + '×' + c + ' = ' + det + '。';
+          explain = '2 阶行列式 = ' + a + '×' + d + ' − ' + b + '×' + c + ' = ' + det + '。';
           ds = [
             { label: trace, why: '这是主对角元之和，不是行列式。' },
-            { label: a * d + b * c, why: '符号错了：行列式是 ad−bc，不是 ad+bc。' },
+            { label: a * d + b * c, why: '符号错了：行列式是 ad−bc。' },
             { label: a + b + c + d, why: '这是所有元素之和，不是行列式。' },
-            { label: 0, why: '行列式不一定为 0，需具体计算 ad−bc。' }
+            { label: 0, why: '行列式不一定为 0。' }
           ];
         } else if (mode === 1) {
-          q = '设 A = [[' + a + ', ' + b + '], [' + c + ', ' + d + ']]，则 tr(A) =（　）。';
+          q = '设 A = ((' + a + ', ' + b + '), (' + c + ', ' + d + '))，则 tr(A) =（　）。';
           correct = trace;
           explain = '迹 = 主对角元之和 = ' + a + ' + ' + d + ' = ' + trace + '。';
           ds = [
@@ -240,27 +237,27 @@
             { label: d, why: '只取了一个对角元。' }
           ];
         } else if (mode === 2) {
-          q = '设 A = [[' + a + ', ' + b + '], [' + c + ', ' + d + ']]，则 |2A| =（　）。';
+          q = '设 A = ((' + a + ', ' + b + '), (' + c + ', ' + d + '))，则 |2A| =（　）。';
           correct = 4 * det;
           explain = '2 阶矩阵数乘 2：|2A| = 2^2 |A| = 4×' + det + ' = ' + (4 * det) + '。';
           ds = [
-            { label: 2 * det, why: '数乘 2 作用于 2 阶矩阵，行列式应乘 2^2=4，不是乘 2。' },
+            { label: 2 * det, why: '数乘 2 作用于 2 阶矩阵，行列式应乘 2^2=4。' },
             { label: det, why: '忽略了数乘 2。' },
             { label: 8 * det, why: '指数错了，应为 2^2 而不是 2^3。' },
             { label: 0, why: '只有当 det=0 时 |2A| 才为 0。' }
           ];
         } else if (mode === 3) {
-          q = '设 A = [[' + a + ', ' + b + '], [' + c + ', ' + d + ']]，则 r(A) =（　）。';
+          q = '设 A = ((' + a + ', ' + b + '), (' + c + ', ' + d + '))，则 r(A) =（　）。';
           correct = rank;
           explain = '|A|=' + det + (det !== 0 ? ' ≠ 0，故 A 满秩 r(A)=2。' : ' = 0，且 A 非零，故 r(A)=1。');
           ds = [
             { label: 0, why: 'A 不是零矩阵，秩不为 0。' },
-            { label: 1, why: det !== 0 ? 'det≠0 时秩为 2，不是 1。' : 'det=0 且矩阵非零，秩为 1。' },
-            { label: 2, why: det === 0 ? 'det=0 时矩阵不满秩，秩为 1。' : 'det≠0 时秩为 2。' },
-            { label: 3, why: '2 阶矩阵的秩最大为 2，不可能为 3。' }
+            { label: 1, why: det !== 0 ? 'det≠0 时秩为 2。' : 'det=0 且矩阵非零，秩为 1。' },
+            { label: 2, why: det === 0 ? 'det=0 时矩阵不满秩。' : 'det≠0 时秩为 2。' },
+            { label: 3, why: '2 阶矩阵的秩最大为 2。' }
           ];
         } else {
-          q = '设 A = [[' + a + ', ' + b + '], [' + c + ', ' + d + ']]，则 tr(A^2) =（　）。';
+          q = '设 A = ((' + a + ', ' + b + '), (' + c + ', ' + d + '))，则 tr(A^2) =（　）。';
           correct = trA2;
           explain = 'tr(A^2)=a^2+2bc+d^2 = ' + a + '^2+2×' + b + '×' + c + '+' + d + '^2 = ' + trA2 + '。';
           ds = [
@@ -276,7 +273,6 @@
       }
     },
 
-    /* 4. 对角矩阵 diag(...) 度量 */
     {
       id: 'p_diag_metrics', type: 'param',
       generator: function () {
@@ -352,7 +348,6 @@
       }
     },
 
-    /* 5. 齐次方程组基础解系/解空间维数/自由变量 */
     {
       id: 'p_nullity', type: 'param',
       generator: function () {
@@ -407,7 +402,6 @@
       }
     },
 
-    /* 6. 行列式数乘/伴随/逆/转置 */
     {
       id: 'p_scale_det', type: 'param',
       generator: function () {
@@ -472,7 +466,6 @@
       }
     },
 
-    /* 7. A^2=kA 特征值 / A^2=0 最大秩 */
     {
       id: 'p_poly_eq', type: 'param',
       generator: function () {
@@ -507,7 +500,6 @@
       }
     },
 
-    /* 8. 秩-零化度定理 */
     {
       id: 'p_rank_nullity_T', type: 'param',
       generator: function () {
@@ -525,7 +517,6 @@
       }
     },
 
-    /* 9. 三维向量组秩 */
     {
       id: 'p_vec_rank', type: 'param',
       generator: function () {
@@ -558,7 +549,6 @@
       }
     },
 
-    /* 10. 一般 2x2 实对称矩阵正定性/惯性指数/秩/行列式 */
     {
       id: 'p_pd2x2', type: 'param',
       generator: function () {
@@ -579,9 +569,9 @@
         var mode = rnd(0, 3);
         var q, correct, explain, ds = [];
         if (mode === 0) {
-          q = '设实对称矩阵 A = [[' + a + ', ' + b + '], [' + b + ', ' + c + ']]，则 A 的正惯性指数为（　）。';
+          q = '设实对称矩阵 A = ((' + a + ', ' + b + '), (' + b + ', ' + c + '))，则 A 的正惯性指数为（　）。';
           correct = p;
-          explain = 'tr(A)=' + tr + '，|A|=' + det + '；由 2×2 实对称矩阵特征值符号判断，正惯性指数 p=' + p + '。';
+          explain = 'tr(A)=' + tr + '，|A|=' + det + '；正惯性指数 p=' + p + '。';
           ds = [
             { label: qn, why: '这是负惯性指数。' },
             { label: rank, why: '这是秩 p+q，不是 p。' },
@@ -589,7 +579,7 @@
             { label: 0, why: p === 0 ? '这题 p 确实是 0，但需按矩阵计算。' : '有正特征值，p 不为 0。' }
           ];
         } else if (mode === 1) {
-          q = '设实对称矩阵 A = [[' + a + ', ' + b + '], [' + b + ', ' + c + ']]，则 A 的负惯性指数为（　）。';
+          q = '设实对称矩阵 A = ((' + a + ', ' + b + '), (' + b + ', ' + c + '))，则 A 的负惯性指数为（　）。';
           correct = qn;
           explain = 'tr(A)=' + tr + '，|A|=' + det + '；负惯性指数 q=' + qn + '。';
           ds = [
@@ -599,7 +589,7 @@
             { label: 0, why: qn === 0 ? '这题 q 确实是 0，但需按矩阵计算。' : '有负特征值，q 不为 0。' }
           ];
         } else if (mode === 2) {
-          q = '设实对称矩阵 A = [[' + a + ', ' + b + '], [' + b + ', ' + c + ']]，则 r(A) =（　）。';
+          q = '设实对称矩阵 A = ((' + a + ', ' + b + '), (' + b + ', ' + c + '))，则 r(A) =（　）。';
           correct = rank;
           explain = '|A|=' + det + '，' + (det !== 0 ? '行列式非零，故秩为 2。' : (a === 0 && c === 0 ? 'A 为零矩阵，秩为 0。' : '行列式为零且矩阵非零，秩为 1。'));
           ds = [
@@ -609,7 +599,7 @@
             { label: 3, why: '2 阶矩阵秩最大为 2。' }
           ];
         } else {
-          q = '设实对称矩阵 A = [[' + a + ', ' + b + '], [' + b + ', ' + c + ']]，则 |A| =（　）。';
+          q = '设实对称矩阵 A = ((' + a + ', ' + b + '), (' + b + ', ' + c + '))，则 |A| =（　）。';
           correct = det;
           explain = '2 阶行列式 = ' + a + '×' + c + ' − ' + b + '^2 = ' + det + '。';
           ds = [
@@ -624,7 +614,6 @@
       }
     },
 
-    /* 11. 内积与模方 */
     {
       id: 'p_inner_prod', type: 'param',
       generator: function () {
@@ -675,7 +664,6 @@
       }
     },
 
-    /* 12. 特征值多项式：tr(A^2), |A+E|, |A−2E|, |A^2| */
     {
       id: 'p_poly_eig', type: 'param',
       generator: function () {
@@ -694,7 +682,7 @@
           correct = sum2;
           explain = 'A^2 的特征值为 λ_i^2，tr(A^2)=Σλ_i^2 = ' + vals.map(function (v) { return v * v; }).join('+') + ' = ' + sum2 + '。';
           ds = [
-            { label: sum * sum, why: '这是 (tr A)^2，不等于 tr(A^2)；还差 2Σ_{i<j}λ_iλ_j。' },
+            { label: sum * sum, why: '这是 (tr A)^2，不等于 tr(A^2)。' },
             { label: sum, why: '这是 tr(A)，不是 tr(A^2)。' },
             { label: prod, why: '这是 |A|，不是 tr(A^2)。' },
             { label: sum2 + 1, why: '多加了 1。' }
@@ -735,7 +723,6 @@
       }
     },
 
-    /* 13. 伴随矩阵的秩 */
     {
       id: 'p_rank_Astar', type: 'param',
       generator: function () {
@@ -757,7 +744,6 @@
       }
     },
 
-    /* 14. 正交矩阵行列式/数乘 */
     {
       id: 'p_orth_scale', type: 'param',
       generator: function () {
@@ -800,7 +786,6 @@
       }
     },
 
-    /* 15. 3x3 三角矩阵行列式 */
     {
       id: 'p_tri_det3', type: 'param',
       generator: function () {
@@ -809,8 +794,8 @@
         var d = a * b * c;
         var upper = rnd(0, 1) === 1;
         var m = upper
-          ? '[' + a + ', 2, 1; 0, ' + b + ', -3; 0, 0, ' + c + ']'
-          : '[' + a + ', 0, 0; 2, ' + b + ', 0; 1, -3, ' + c + ']';
+          ? '((' + a + ', 2, 1), (0, ' + b + ', -3), (0, 0, ' + c + '))'
+          : '((' + a + ', 0, 0), (2, ' + b + ', 0), (1, -3, ' + c + '))';
         var q = '计算行列式 |' + m + '| =（　）。';
         var ds = [
           { label: a + b + c, why: '这是对角元之和（迹），不是三角矩阵的行列式。' },
@@ -824,13 +809,11 @@
       }
     },
 
-    /* 16. 特征值与矩阵方程 f(A)=0 */
     {
       id: 'p_char_poly_val', type: 'param',
       generator: function () {
         var c = rnd(1, 5);
         var q = '设 A 为 n 阶方阵，特征值 λ 满足 λ²−' + (c + 1) + 'λ+' + c + '=0，则 λ 的可能值为（　）。';
-        var r1 = 1, r2 = c;
         var correct = '1 或 ' + c;
         var ds = [
           { label: c + ' 或 ' + (c + 1), why: '这是把方程常数项看错或不会因式分解。' },
@@ -844,14 +827,13 @@
       }
     },
 
-    /* 17. 实对称 2x2 是否合同于 E */
     {
       id: 'p_cong_E_2x2', type: 'param',
       generator: function () {
         var a = rnd(1, 5), b = rnd(0, 3), c = rnd(1, 5);
         var det = a * c - b * b;
         var tr = a + c;
-        var q = '设实对称矩阵 A = [[' + a + ', ' + b + '], [' + b + ', ' + c + ']]，则 A 与单位矩阵 E 合同吗？（　）';
+        var q = '设实对称矩阵 A = ((' + a + ', ' + b + '), (' + b + ', ' + c + '))，则 A 与单位矩阵 E 合同吗？（　）';
         var isCong = (det > 0 && tr > 0);
         var correct = isCong ? '合同' : '不合同';
         var explain = isCong
@@ -871,15 +853,11 @@
       }
     },
 
-    /* 18. 2x2 正交矩阵行列式与迹/特征值 */
     {
       id: 'p_rot2x2', type: 'param',
       generator: function () {
         var theta = [30, 45, 60, 90, 120, 135][rnd(0, 5)];
-        var rad = theta * Math.PI / 180;
-        var c = Math.round(Math.cos(rad) * 1000) / 1000;
-        var s = Math.round(Math.sin(rad) * 1000) / 1000;
-        var q = '设 A 为旋转矩阵 [[cos θ, −sin θ], [sin θ, cos θ]]，θ=' + theta + '°，则 |A| =（　）。';
+        var q = '设 A 为旋转矩阵 ((cos θ, −sin θ), (sin θ, cos θ))，θ=' + theta + '°，则 |A| =（　）。';
         var correct = 1;
         var ds = [
           { label: '−1', why: '旋转矩阵行列式恒为 1；反射矩阵才是 −1。' },
